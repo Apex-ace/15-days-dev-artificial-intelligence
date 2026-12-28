@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="500" viewBox="0 0 1600 500" role="img">
+<title>PricePredict — House price prediction</title>
+<defs>
+<linearGradient id="bg" x2="1" y2=".35">
+<stop stop-color="#071731"/>
+<stop offset="1" stop-color="#133e50"/>
+</linearGradient>
+</defs>
+<rect x="0" y="0" width="1600" height="500" rx="0" fill="url(#bg)"/>
+<path d="M880 0v500" fill="none" stroke="#184257" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M940 0v500" fill="none" stroke="#184257" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1000 0v500" fill="none" stroke="#184257" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1060 0v500" fill="none" stroke="#184257" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1120 0v500" fill="none" stroke="#184257" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1180 0v500" fill="none" stroke="#184257" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1240 0v500" fill="none" stroke="#184257" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1300 0v500" fill="none" stroke="#184257" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1360 0v500" fill="none" stroke="#184257" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1420 0v500" fill="none" stroke="#184257" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1480 0v500" fill="none" stroke="#184257" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1540 0v500" fill="none" stroke="#184257" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M880 40h720" fill="none" stroke="#184257" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M880 100h720" fill="none" stroke="#184257" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M880 160h720" fill="none" stroke="#184257" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M880 220h720" fill="none" stroke="#184257" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M880 280h720" fill="none" stroke="#184257" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M880 340h720" fill="none" stroke="#184257" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M880 400h720" fill="none" stroke="#184257" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M880 460h720" fill="none" stroke="#184257" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="939" y="290" width="122" height="210" rx="0" fill="#246477"/>
+<rect x="1021" y="290" width="40" height="210" rx="0" fill="#124056"/>
+<rect x="951" y="306" width="55" height="18" rx="0" fill="#58f3b1"/>
+<rect x="951" y="349" width="55" height="18" rx="0" fill="#c9fcec"/>
+<rect x="951" y="392" width="55" height="18" rx="0" fill="#58f3b1"/>
+<rect x="951" y="435" width="55" height="18" rx="0" fill="#c9fcec"/>
+<rect x="951" y="478" width="55" height="18" rx="0" fill="#58f3b1"/>
+<rect x="1280" y="185" width="122" height="315" rx="0" fill="#246477"/>
+<rect x="1362" y="185" width="40" height="315" rx="0" fill="#124056"/>
+<rect x="1292" y="201" width="55" height="18" rx="0" fill="#58f3b1"/>
+<rect x="1292" y="244" width="55" height="18" rx="0" fill="#c9fcec"/>
+<rect x="1292" y="287" width="55" height="18" rx="0" fill="#58f3b1"/>
+<rect x="1292" y="330" width="55" height="18" rx="0" fill="#c9fcec"/>
+<rect x="1292" y="373" width="55" height="18" rx="0" fill="#58f3b1"/>
+<rect x="1430" y="254" width="122" height="246" rx="0" fill="#246477"/>
+<rect x="1512" y="254" width="40" height="246" rx="0" fill="#124056"/>
+<rect x="1442" y="270" width="55" height="18" rx="0" fill="#58f3b1"/>
+<rect x="1442" y="313" width="55" height="18" rx="0" fill="#c9fcec"/>
+<rect x="1442" y="356" width="55" height="18" rx="0" fill="#58f3b1"/>
+<rect x="1442" y="399" width="55" height="18" rx="0" fill="#c9fcec"/>
+<rect x="1442" y="442" width="55" height="18" rx="0" fill="#58f3b1"/>
+<path d="M857 240L1030 147L1170 186L1458 49M1404 47L1458 49L1439 100" fill="none" stroke="#58f3b1" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="1030" cy="147" r="14" fill="#58f3b1"/>
+<circle cx="1030" cy="147" r="7" fill="#071731"/>
+<circle cx="1170" cy="186" r="14" fill="#58f3b1"/>
+<circle cx="1170" cy="186" r="7" fill="#071731"/>
+<path d="M1030 500V318L1164 211L1298 318V500Z" fill="#c9fcec" stroke="none" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M998 335L1164 200L1330 335" fill="none" stroke="#58f3b1" stroke-width="21" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="1130" y="365" width="70" height="135" rx="0" fill="#071731"/>
+<rect x="1059" y="354" width="44" height="53" rx="0" fill="#133e50"/>
+<rect x="1222" y="354" width="44" height="53" rx="0" fill="#133e50"/>
+<text x="86" y="101" fill="#58f3b1" font-family="DejaVu Sans, sans-serif" font-size="19" font-weight="600">H O U S I N G    /    R E G R E S S I O N</text>
+<text x="80" y="251" fill="#f7fcff" font-family="DejaVu Sans, sans-serif" font-size="100" font-weight="700">PricePredict</text>
+<text x="87" y="315" fill="#c9fcec" font-family="DejaVu Sans, sans-serif" font-size="35" font-weight="400">House price prediction</text>
+<path d="M88 395h59" fill="none" stroke="#58f3b1" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="166" y="404" fill="#58f3b1" font-family="DejaVu Sans, sans-serif" font-size="23" font-weight="600">LINEAR REGRESSION</text>
+</svg>
