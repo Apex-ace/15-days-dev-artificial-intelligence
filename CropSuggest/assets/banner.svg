@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="500" viewBox="0 0 1600 500" role="img">
+<title>CropSuggest — Crop recommendation</title>
+<defs>
+<linearGradient id="bg" x2="1" y2=".35">
+<stop stop-color="#062c28"/>
+<stop offset="1" stop-color="#2d5f40"/>
+</linearGradient>
+</defs>
+<rect x="0" y="0" width="1600" height="500" rx="0" fill="url(#bg)"/>
+<circle cx="1264" cy="218" r="130" fill="#ffd467"/>
+<path d="M650 500 Q935 96 1300 330L1600 165V500Z" fill="#60905a" stroke="none" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M770 500Q1120 174 1600 325V500Z" fill="#bfdf83" stroke="none" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M869 500Q1164 325 1600 350V500Z" fill="#a67845" stroke="none" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M949 500Q1300 373 1600 410V500Z" fill="#714735" stroke="none" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1030 373v-184" fill="none" stroke="#062c28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1030 227q-55 -5 -54 -47q54 7 54 47q55 -5 54 -47q-54 7 -54 47" fill="#2d5f40" stroke="none" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1030 275q-55 -5 -54 -47q54 7 54 47q55 -5 54 -47q-54 7 -54 47" fill="#2d5f40" stroke="none" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1030 323q-55 -5 -54 -47q54 7 54 47q55 -5 54 -47q-54 7 -54 47" fill="#2d5f40" stroke="none" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1150 373v-184" fill="none" stroke="#062c28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1150 227q-55 -5 -54 -47q54 7 54 47q55 -5 54 -47q-54 7 -54 47" fill="#2d5f40" stroke="none" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1150 275q-55 -5 -54 -47q54 7 54 47q55 -5 54 -47q-54 7 -54 47" fill="#2d5f40" stroke="none" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1150 323q-55 -5 -54 -47q54 7 54 47q55 -5 54 -47q-54 7 -54 47" fill="#2d5f40" stroke="none" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1450 373v-184" fill="none" stroke="#062c28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1450 227q-55 -5 -54 -47q54 7 54 47q55 -5 54 -47q-54 7 -54 47" fill="#2d5f40" stroke="none" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1450 275q-55 -5 -54 -47q54 7 54 47q55 -5 54 -47q-54 7 -54 47" fill="#2d5f40" stroke="none" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1450 323q-55 -5 -54 -47q54 7 54 47q55 -5 54 -47q-54 7 -54 47" fill="#2d5f40" stroke="none" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1530 373v-184" fill="none" stroke="#062c28" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1530 227q-55 -5 -54 -47q54 7 54 47q55 -5 54 -47q-54 7 -54 47" fill="#2d5f40" stroke="none" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1530 275q-55 -5 -54 -47q54 7 54 47q55 -5 54 -47q-54 7 -54 47" fill="#2d5f40" stroke="none" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1530 323q-55 -5 -54 -47q54 7 54 47q55 -5 54 -47q-54 7 -54 47" fill="#2d5f40" stroke="none" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="1130" cy="441" r="29" fill="#062c28"/>
+<text x="1119" y="451" fill="#ffd467" font-family="DejaVu Sans, sans-serif" font-size="27" font-weight="600">N</text>
+<circle cx="1240" cy="441" r="29" fill="#062c28"/>
+<text x="1229" y="451" fill="#ffd467" font-family="DejaVu Sans, sans-serif" font-size="27" font-weight="600">P</text>
+<circle cx="1350" cy="441" r="29" fill="#062c28"/>
+<text x="1339" y="451" fill="#ffd467" font-family="DejaVu Sans, sans-serif" font-size="27" font-weight="600">K</text>
+<path d="M878 116q-43 -50 21 -66q41 -73 93 0q63 8 44 66Z" fill="#f7fcff" stroke="none" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M909 135l-13 34" fill="none" stroke="#bfdf83" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M959 135l-13 34" fill="none" stroke="#bfdf83" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1009 135l-13 34" fill="none" stroke="#bfdf83" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="85" y="96" fill="#ffd467" font-family="DejaVu Sans, sans-serif" font-size="21" font-weight="600">FIELD DATA    /    DECISION TREES</text>
+<text x="80" y="251" fill="#f7fcff" font-family="DejaVu Sans, sans-serif" font-size="100" font-weight="700">CropSuggest</text>
+<text x="87" y="315" fill="#bfdf83" font-family="DejaVu Sans, sans-serif" font-size="35" font-weight="400">Crop recommendation</text>
+<path d="M88 395h59" fill="none" stroke="#ffd467" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="166" y="404" fill="#ffd467" font-family="DejaVu Sans, sans-serif" font-size="23" font-weight="600">DECISION TREE</text>
+</svg>
