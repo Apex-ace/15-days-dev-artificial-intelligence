@@ -225,3 +225,15 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for development conventions, evidence and
 ### Acknowledgements
 
 Thanks to the JIT ACM Student Chapter, the maintainers of the libraries listed above and the benchmark creators credited in Inputs.
+
+
+## Senior engineering workflow
+
+Run from the project directory after installing the original requirements.
+
+```sh
+python prepare_data.py
+python train.py
+python predict_image.py example.png
+```
+The original archive lacks frames.npz. Training requires the benchmark cache and TensorFlow/OpenCV. A legacy model has no new training manifest.

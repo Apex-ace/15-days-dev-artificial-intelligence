@@ -277,3 +277,17 @@ The [contribution guide](CONTRIBUTING.md) lists 25 proposals and review criteria
 ## Acknowledgements
 
 [Housing Prices Dataset](https://www.kaggle.com/datasets/yasserh/housing-prices-dataset) · M Yasser H, Kaggle · [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Thanks to the maintainers of Python, pandas, scikit-learn, Matplotlib and Jupyter, and to the JIT ACM Student Chapter for hosting the 15 Days Dev Challenge 2026.
+
+
+## Senior engineering workflow
+
+Run from the project directory after installing the original requirements.
+
+```sh
+python -m src.experiment --output models/selected
+python -m src.full_model --output models/full
+python -m src.infer --model models/full --input sample_full.json
+```
+
+For inference, create sample.json containing exactly the feature names from the saved metadata.json. Artifacts are only for trusted local training and must use the recorded scikit-learn version.
+The original five-input CLI remains usable; the separate full experiment uses all 12 predictors.

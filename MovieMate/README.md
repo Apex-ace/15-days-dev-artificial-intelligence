@@ -153,3 +153,14 @@ Explore richer search filters, a local watchlist, explanations of shared keyword
 2. Work on a focused branch. Keep console input separate from data and ranking logic.
 3. Test a normal case and an edge case. Confirm the original menu still works.
 4. Open a pull request linking the issue. Include the commands you ran and a short before-and-after example. Document the source and redistribution terms of any new data.
+
+
+## Senior engineering workflow
+
+Run from the project directory after installing the original requirements.
+
+```sh
+python review.py
+python review.py --movie-id 1 --top-k 5
+```
+Diagnostics are not independent accuracy estimates; no labeled production queries or interactions were supplied.

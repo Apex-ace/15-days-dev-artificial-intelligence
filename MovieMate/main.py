@@ -80,14 +80,14 @@ def main():
             # Build the matrix only on the first valid request in this session.
             if matrix is None:
                 matrix = create_feature_matrix(movies)
-            picks = recommend_movies(movies, movie_id, matrix)
+            picks = recommend_movies(movies, movie_id, matrix, include_scores=True)
             heading("MOVIE RECOMMENDATIONS")
             selected = matches.loc[matches["movie_id"] == movie_id, "title"]
             print("Selected movie:", selected.iloc[0].strip())
             if picks.empty:
                 print("No similar movies found.")
-            for rank, title in enumerate(picks["title"], 1):
-                print(f"{rank}. {title.strip()}")
+            for rank, movie in enumerate(picks.itertuples(), 1):
+                print(f"{rank}. {movie.title.strip()} (similarity {movie.similarity:.3f})")
         else:
             print("Invalid choice. Enter a number from 1 to 5.")
 

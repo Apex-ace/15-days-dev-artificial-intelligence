@@ -1,5 +1,7 @@
 """Simple whole-word rules for college enquiries."""
 import re
+import math
+from collections import Counter
 
 FALLBACK = ("I couldn't match that question. Try a different wording "
             "or type menu and choose 2 to see the categories.")
@@ -20,20 +22,9 @@ def match_keywords(tokens, keywords):
 
 
 def find_best_match(question, entries):
-    """Prefer an exact question, then the largest keyword overlap."""
-    cleaned = preprocess_text(question)
-    tokens = cleaned.split()
-    best = None
-    highest = 0
-    for entry in entries:
-        if cleaned == preprocess_text(entry["question"]):
-            return entry
-        score = match_keywords(tokens, entry["keywords"])
-        # Strict comparison keeps the first entry in a tie.
-        if score > highest:
-            highest = score
-            best = entry
-    return best
+    """Use weighted lexical retrieval, returning no answer if uncertain."""
+    from retrieval import retrieve
+    return retrieve(question, entries)[0]
 
 
 def get_response(question, entries):

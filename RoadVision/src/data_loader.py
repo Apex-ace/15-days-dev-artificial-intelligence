@@ -16,11 +16,18 @@ def encode(label):
     return list(LABELS).index(str(int(label)))
 
 
-def load():
-    with np.load(FILE, allow_pickle=False) as archive:
+def load(path=FILE):
+    if not Path(path).is_file():
+        raise FileNotFoundError("Image cache missing. Run python prepare_data.py first.")
+    with np.load(path, allow_pickle=False) as archive:
         x, y, split = [archive[key] for key in ("x", "y", "split")]
     if (
         x.shape != (len(y), 32, 32, 3)
+        or x.dtype != np.uint8
+        or y.ndim != 1 or split.ndim != 1
+        or not np.issubdtype(y.dtype, np.integer)
+        or set(split) != {0, 1, 2}
+        or set(y) != set(range(len(NAMES)))
         or len(split) != len(y)
         or any(set(y[split == i]) != set(range(len(NAMES))) for i in range(3))
     ):

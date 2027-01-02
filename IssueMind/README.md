@@ -216,3 +216,13 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for development conventions, evidence and
 ### Acknowledgements
 
 Thanks to the JIT ACM Student Chapter, the maintainers of the libraries listed above and the authors of the included synthetic examples.
+
+
+## Senior engineering workflow
+
+Run from the project directory after installing the original requirements.
+
+```sh
+python -m src.experiment --output models/calibration.json
+python match_issue.py 'example issue' --calibration models/calibration.json
+```

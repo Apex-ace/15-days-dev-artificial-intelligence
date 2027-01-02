@@ -220,3 +220,13 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for development conventions, evidence and
 ### Acknowledgements
 
 Thanks to the JIT ACM Student Chapter, the maintainers of the libraries listed above and the authors of the included synthetic examples.
+
+
+## Senior engineering workflow
+
+Run from the project directory after installing the original requirements.
+
+```sh
+python optimize.py --restarts 3 --iterations 300 --output outputs
+```
+A feasible result is not an optimality proof. Infeasible search candidates are never exported.
