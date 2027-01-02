@@ -1,0 +1,13 @@
+{
+  "room_closures": [
+    {
+      "room": "R2",
+      "slots": [
+        1,
+        2
+      ]
+    }
+  ],
+  "faculty_unavailable": [],
+  "pinned": []
+}
