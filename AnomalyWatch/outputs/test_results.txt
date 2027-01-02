@@ -1,0 +1,22 @@
+test_bad_values (test_data_loader.DataTests.test_bad_values) ... ok
+test_chronological_split (test_data_loader.DataTests.test_chronological_split) ... ok
+test_dataset (test_data_loader.DataTests.test_dataset) ... ok
+test_invalid_config (test_data_loader.DataTests.test_invalid_config) ... ok
+test_no_label_leakage (test_data_loader.DataTests.test_no_label_leakage) ... ok
+test_power_and_wear (test_data_loader.DataTests.test_power_and_wear) ... ok
+test_schema (test_data_loader.DataTests.test_schema) ... ok
+test_artifact_identity (test_model.ModelTests.test_artifact_identity) ... ok
+test_artifact_roundtrip (test_model.ModelTests.test_artifact_roundtrip) ... ok
+test_confusion_totals (test_model.ModelTests.test_confusion_totals) ... ok
+test_inference_without_labels (test_model.ModelTests.test_inference_without_labels) ... ok
+test_labels_not_used (test_model.ModelTests.test_labels_not_used) ... ok
+test_outputs (test_model.ModelTests.test_outputs) ... ok
+test_range_warning (test_model.ModelTests.test_range_warning) ... ok
+test_single_batch_parity (test_model.ModelTests.test_single_batch_parity) ... ok
+test_thresholds (test_model.ModelTests.test_thresholds) ... ok
+test_validation_threshold (test_model.ModelTests.test_validation_threshold) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 2.440s
+
+OK

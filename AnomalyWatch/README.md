@@ -1,221 +1,103 @@
-![AnomalyWatch banner](assets/images/banner.jpg)
+# AnomalyWatch — Machine Failure & Anomaly Detection
 
-# AnomalyWatch · Unusual operating conditions
+A complete, reproducible machine-learning project using the supplied UCI AI4I 2020 predictive maintenance dataset. It answers two different questions:
 
-**Understand unusual machine behavior through data.**
+1. **Failure classification:** Does the current reading resemble a recorded machine failure?
+2. **Novelty detection:** Is the reading unusual compared with known healthy training readings?
 
-Artificial Intelligence / Unsupervised learning · JIT ACM Student Chapter · 15 Days Dev Challenge 2026  
-25 December 2026 – 8 January 2027
+These outputs are intentionally independent. A review alert is the union of the two flags. Neither output is a guaranteed diagnosis or a future-failure prediction.
 
-[Overview](#overview) · [Setup](#setup) · [Usage](#usage) · [Algorithm](#algorithm) · [Architecture](#architecture) · [Inputs](#inputs) · [Evaluation](#evaluation) · [Notebook](#notebook) · [Testing](#testing) · [Troubleshooting](#troubleshooting) · [Contributing](#contributing) · [References](#references)
+## Quick start
 
-## Overview
+Use Python 3.12 (the included artifact was trained with scikit-learn 1.8.0).
 
-Which sensor combinations separate quickly under random partitioning? Learn without failure labels and measure how often outlier alerts coincide with failures.
-
-This local lab is designed for engineering students studying unsupervised learning. The goal is to trace one input from its original representation to an interpretable result and reproduce the experiment on a laptop.
-
-## Setup
-
-Use a modern 64-bit CPU and Python 3.11. As a planning estimate allow 4–8 GB of system RAM. This is a working allowance, not a measured minimum. No GPU or API key is required. Internet access is needed for the initial package installation. The 10,000-row dataset is included. The forest stays in memory.
-
-Fork [jitacm/15-days-dev-artificial-intelligence](https://github.com/jitacm/15-days-dev-artificial-intelligence). Replace YOUR-USERNAME with your GitHub account. From a fork use the following commands. If using the ZIP, extract it and start at the final cd line from the folder containing the five projects.
-
-```sh
-git clone https://github.com/YOUR-USERNAME/15-days-dev-artificial-intelligence.git
-cd 15-days-dev-artificial-intelligence
-cd AnomalyWatch
-```
-
-Use a separate Python 3.11 environment in this directory. Check that python resolves to 3.11 before creating it.
-
-```sh
+```powershell
 python -m venv .venv
-```
-
-|Shell|Activation|
-|---|---|
-|Windows PowerShell|`.venv\Scripts\Activate.ps1`|
-|Windows Command Prompt|`.venv\Scripts\activate.bat`|
-|macOS or Linux|`source .venv/bin/activate`|
-
-
-
-
-```sh
+.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
+python main.py train
+python -m unittest discover -s tests -v
+python main.py predict --input examples/input_template.csv --output examples/predictions.csv
 python -m streamlit run app.py
 ```
 
-## Usage
+Linux/macOS: activate with `source .venv/bin/activate`. Run commands from the AnomalyWatch folder. The zip already contains a trained model and generated outputs, so inference can run without retraining after installing matching dependencies. Only load trusted local joblib files.
 
-**Workspace** · Overview → Sensor Explorer → Anomaly Detection → Machine Inspection → Model Evaluation → About
+## Data contract
 
-Inspect Torque in Sensor Explorer and compare its histogram with the correlation matrix. In Anomaly Detection set 0.04, train, and expand an alert by UDI. In Machine Inspection submit 300 K, 310 K, 1500 rpm, 40 Nm and 60 min. Compare the margin with zero and inspect Model Evaluation.
+Every inference path requires these exact CSV columns (extra metadata/labels are ignored by the model):
 
-## Algorithm
+| Column | Unit / allowed value |
+|---|---|
+| Type | L, M or H |
+| Air temperature [K] | Kelvin, positive |
+| Process temperature [K] | Kelvin, positive |
+| Rotational speed [rpm] | RPM, nonnegative |
+| Torque [Nm] | Nm, nonnegative |
+| Tool wear [min] | Minutes, nonnegative |
 
-Isolation Forest isolates sparse points in fewer random splits. The original anomaly score is $2^{-E(h)/c(n)}$ where c normalizes expected path length. A ratio of one yields 0.5. We negate scikit-learn’s decision function so positive values cross its fitted threshold.
+All six inputs must be present; missing, negative or nonfinite readings are rejected rather than silently inventing sensor data. Inputs beyond learned raw sensor ranges are flagged separately. A warning does not by itself imply failure.
 
-### Initialization and training
+Feature engineering adds temperature difference (process minus air, K), mechanical power (RPM × 2π/60 × torque, W) and wear × torque (Nm·min). Type is one-hot encoded and numeric features scaled using training data only. UDI, Product ID, Machine failure and all five failure-mode labels are **never inputs**.
 
-A training-only median imputer and standard scaler feed 100 isolation trees with seed 42. The initial contamination of 0.04 calibrates a training quantile. It does not fix the held-out alert fraction. Cached models live in process memory. Changing the rate refits the pipeline and changes the cutoff.
+## Model methodology
 
-## Architecture
+- Chronological split, preserving the original sequence: training 1–6000, validation 6001–8000, untouched test 8001–10000.
+- Class imbalance addressed using class-weighted logistic regression, random forest and histogram gradient boosting.
+- Select the model with the highest validation average precision. Select its classification threshold by maximizing validation F-beta (default beta=2, favoring recall).
+- Isolation Forest is trained on normal training records only. Its novelty cutoff is the 96th percentile of known-normal validation scores (default 4% target alert rate on that reference population). Test or future alert rates need not equal 4%.
+- Evaluate both frozen detectors and their combined review policy on the test partition only. Anomaly evaluation against failure labels is a proxy, not ground-truth novelty accuracy.
+- Classifier scores are uncalibrated, not literal probabilities. Failure and novelty scores have distinct scales and thresholds. The training artifact records configuration, validation candidates, reference ranges and metrics.
+- Change training parameters with `python main.py train --seed 42 --anomaly-rate 0.04 --beta 2`. The dashboard always loads the saved thresholds rather than silently retraining or using different settings.
 
-The app starts from app.py. The sidebar selects a view on each rerun. Streamlit retains widget or run state in the current session and caches reusable data or models. Restart after editing source data.
+## Results from supplied data
 
-```mermaid
-flowchart TD
-    A0["Raw sequence"] --> A1["Training sensors"]
-    A1["Training sensors"] --> A2["Isolation forest"]
-    A2["Isolation forest"] --> A3["Held out margins"]
-    A3["Held out margins"] --> A4["Failure comparison"]
+Random forest was selected by validation average precision (0.85470). On the final 2,000 records (39 labeled failures):
+
+| Metric | Failure classifier | Novelty detector vs failure proxy | Combined review |
+|---|---:|---:|---:|
+| Precision | 96.43% | 11.01% | 22.40% |
+| Recall | 69.23% | 30.77% | 71.79% |
+| F1 | 0.8060 | 0.1622 | 0.3415 |
+| True positives | 27 | 12 | 28 |
+| False positives | 1 | 97 | 97 |
+| False negatives | 12 | 27 | 11 |
+| True negatives | 1960 | 1864 | 1864 |
+
+Classifier accuracy: 99.35%; ROC AUC: 0.9526; average precision: 0.7624. Accuracy alone is misleading for imbalanced data. The classifier misses 12 failures, and the novelty detector is not a replacement for the classifier. The last partition has no HDF or RNF events, and only 1 of 10 TWF rows receives a failure flag. Failure mode counts can overlap.
+
+## Project structure and dependencies
+
+```
+AnomalyWatch/
+  main.py                      # training and batch CLI
+  app.py                       # Streamlit UI using saved model
+  src/
+    config.py                  # columns, units, paths, split and tuning config
+    data_loader.py             # validates all data
+    preprocessing.py           # features, training-only transforms and split
+    anomaly_detector.py        # model training, model/threshold selection
+    prediction.py              # shared single and batch inference
+    evaluation.py              # metrics and per-mode coverage
+    artifacts.py               # artifact save/load and fingerprint
+    reporting.py               # charts and self-contained HTML
+    visualization.py           # dashboard elements
+  data/raw/ai4i2020.csv        # unchanged source data
+  models/anomalywatch.joblib   # fitted model and metadata
+  outputs/                     # test/validation predictions, metrics, report, charts, tests
+  notebooks/AnomalyWatch.ipynb # same files and parameters, step-by-step exploration
+  examples/                    # sample batch input and generated predictions
+  tests/                       # schema, split, thresholds, persistence and inference parity
 ```
 
-### Dependencies
+`config → data_loader → preprocessing → anomaly_detector → artifacts → prediction → evaluation → reporting` is the single pipeline; the notebook, command line and dashboard import these modules. Output fields include the engineered sensor features, independent failure and novelty scores and flags, their thresholds, a combined status, and out-of-training-range warnings. The dashboard loads the same artifact used by CLI prediction.
 
-|Package and compatible versions|Role|
-|---|---|
-|numpy>=1.26,<2.2|Numerical arrays and reproducible computations|
-|matplotlib>=3.8,<4|Notebook figures|
-|pytest>=8,<10|Automated checks|
-|notebook>=7,<8|Interactive experiments|
-|streamlit>=1.52,<2|Local web interface and session state|
-|pandas>=2.2,<3|Tabular inputs and analysis|
-|pillow>=10|Local image loading|
-|plotly>=5.24,<7|Interactive plots|
-|scikit-learn>=1.5,<1.9|Statistical estimators or evaluation metrics|
-|seaborn>=0.13|Statistical heatmaps|
+## Validation and limitations
 
-### Directory and file guide
+Run the included standard-library unittest suite after training. Tests cover data validation, feature formulas, partition isolation, input leakage, threshold consistency, batch/manual parity, serialization and generated outputs. The supplied artifact is version-pinned; retrain if scikit-learn changes. The dashboard source is syntax-checked, but the Streamlit server was not launched in the build environment because Streamlit is unavailable there.
 
-All paths are relative to AnomalyWatch/. The table lists the shipped files.
+The dataset is synthetic, the row order is not a real timestamp, and the model describes current readings rather than forecasting future maintenance dates. It needs validation against actual plant telemetry, calibrated risk scores, monitored sensor drift and engineering review before any industrial deployment.
 
-|Path|Responsibility|
-|---|---|
-|.gitignore|Excludes transient environments, logs and run outputs|
-|.streamlit/config.toml|Application and sidebar colors|
-|CONTRIBUTING.md|Development and review conventions|
-|README.md|Usage or input reference|
-|app.py|Launch the AnomalyWatch Streamlit interface from the project directory.|
-|assets/icons/favicon.png|Window or tab icon|
-|assets/images/banner.jpg|Documentation panorama|
-|assets/images/empty.jpg|Contextual illustration|
-|assets/images/hero.jpg|Introductory artwork|
-|assets/logo.svg|Local vector brand mark|
-|assets/style.css|Typography, interaction states and spacing|
-|data/README.md|Usage or input reference|
-|data/raw/ai4i2020.csv|Input table for ai4i2020|
-|main.py|Run the sequence holdout experiment.|
-|notebooks/AnomalyWatch.ipynb|Executable teaching experiment|
-|requirements.txt|Runtime, notebook and testing dependencies|
-|src/__init__.py|Understand unusual machine behavior through data.|
-|src/anomaly_detector.py|Learn a reference distribution using sensor inputs alone.|
-|src/data_loader.py|Check raw UCI records without changing the source file.|
-|src/evaluation.py|Compare outliers with a separate failure proxy.|
-|src/prediction.py|Positive signed scores indicate observations beyond the fitted cutoff.|
-|src/preprocessing.py|Hold back the last fifth of the original sequence.|
-|src/visualization.py|Render workspace controls, result summaries and contextual guidance.|
-|tests/test_data_loader.py|Checks schema, numeric, labels, holdout|
-|tests/test_model.py|Checks impute, model, shape, value, input|
+## Dataset attribution
 
-## Inputs
-
-[AI4I 2020 Predictive Maintenance Dataset](https://doi.org/10.24432/C5HS5C), UCI Machine Learning Repository (2020), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The original synthetic CSV is redistributed unchanged in raw/ai4i2020.csv. See also S. Matzka, *Explainable Artificial Intelligence for Predictive Maintenance Applications* (2020).
-
-10,000 rows × 14 fields. The first row is `1,M14860,M,298.1,308.6,1551,42.8,0,0,0,0,0,0,0`.
-
-|Column|Type and interpretation|
-|---|---|
-|UDI|Integer row identifier|
-|Product ID|String product identifier|
-|Type|Quality tier L, M or H|
-|Air temperature [K]|Float ambient Kelvin|
-|Process temperature [K]|Float process Kelvin|
-|Rotational speed [rpm]|Integer revolutions per minute|
-|Torque [Nm]|Float newton-metres|
-|Tool wear [min]|Integer elapsed tool use in minutes|
-|Machine failure|Binary evaluation target|
-|TWF|Binary tool wear failure|
-|HDF|Binary heat dissipation failure|
-|PWF|Binary power failure|
-|OSF|Binary overstrain failure|
-|RNF|Binary random failure|
-
-Only the five physical measurements enter the model. Preserve row order. Train on rows 1–8,000 and transform 8,001–10,000 using training medians and training standardization. Failure modes are excluded from both fitting and threshold selection. The sequence models simulated conditions rather than a live plant.
-
-See the [standalone input reference](data/README.md). Generated illustrations in assets are decorative and excluded from all learning and evaluation.
-
-## Evaluation
-
-Run from the activated project directory after setup.
-
-```sh
-python main.py
-```
-
-Precision = TP / (TP + FP), recall = TP / (TP + FN), F1 = 2PR / (P + R). Zero denominators return zero. Matrix rows are ground truth and columns are predictions.
-
-The default holdout produced 29 alerts, 4 true positives and 35 missed failures across 2,000 readings. F1 was 0.118. Average precision was 0.157 and sums precision weighted by the change in recall as the threshold varies.
-
-## Notebook
-
-Run `python -m jupyter notebook` in the activated environment. Open [the experiment](notebooks/AnomalyWatch.ipynb), select the environment's Python kernel, restart and run the cells in order. The first cell resolves imports from the project root or notebooks folder. Figures are calculated at runtime.
-
-The first 80% provides medians, scale parameters and training partitions. Reserve the final rows for comparison. Check the number of missed failures alongside average precision.
-
-## Testing
-
-Run `python -m pytest` from AnomalyWatch/. These automated checks use local inputs. The manual checklist below describes expected behavior. Restore defaults between independent cases.
-
-|ID|Check|Input or action|Expected observation|
-|---|---|---|---|
-|T01|Open|Default|10000 rows|
-|T02|Inspect|Air temperature|Kelvin units|
-|T03|Explore|Torque|Histogram|
-|T04|Summary|All sensors|Five measurements|
-|T05|Correlate|Matrix|Five axes per dimension|
-|T06|Fit|0.04|29 held-out alerts|
-|T07|Compare|0.10|At least as many alerts|
-|T08|Review|Choose UDI|Single record|
-|T09|Inspect|Median inputs|Signed score|
-|T10|Validate|Negative wear|Error|
-|T11|Evaluate|Default|2000 comparisons|
-|T12|Check|Zero Kelvin|Validation error|
-
-## Troubleshooting
-
-- Check `python --version` and `python -m pip --version` in the active shell. For missing packages reinstall with the requirements command. Use a fresh local environment if dependencies conflict.
-- Launch from the folder containing this README. Preserve file names, case and relative paths. After data errors recover the original files from a clean copy.
-- Close other notebooks if memory is tight. Restart the process to clear in-memory state. Load only trusted local artifacts.
-- If the schema check fails, restore the original UTF-8 CSV including unit suffixes. Keep input temperatures in Kelvin. Check that speed and wear are in the correct fields.
-
-## Responsible use
-
-Synthetic measurements drift over the sequence. Outliers include benign conditions and ordinary readings can accompany failures. These alerts cannot authorize maintenance actions. Use non-sensitive examples. Remove identifying details from shared outputs, notebook cells and screenshots. Results describe only the configured experiment.
-
-## Contributing
-
-Stop the app or open a second activated shell in the project folder. Start a branch before editing. Inspect the staged diff for generated data and secrets.
-
-```sh
-git switch -c work/short-description
-python -m pytest
-git add -p
-git diff --cached
-git commit -m "Describe the verified behavior change"
-git push -u origin HEAD
-```
-
-Stage any intended new files explicitly by path. Open a pull request from the pushed branch to the upstream repository. **The pull request is the submission.**
-
-See [CONTRIBUTING.md](CONTRIBUTING.md) for development conventions, evidence and review practices.
-
-## References
-
-[UCI AI4I](https://doi.org/10.24432/C5HS5C) · [Isolation Forest](https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.IsolationForest.html) · [Python 3.11](https://docs.python.org/3.11/) · [Jupyter](https://jupyter.org/)
-
-### Acknowledgements
-
-Thanks to the JIT ACM Student Chapter, the maintainers of the libraries listed above and the benchmark creators credited in Inputs.
+AI4I 2020 Predictive Maintenance Dataset, UCI Machine Learning Repository (2020), https://doi.org/10.24432/C5HS5C, CC BY 4.0. Original CSV preserved.

@@ -1,126 +1,104 @@
-"""Launch the AnomalyWatch Streamlit interface from the project directory."""
-
+"""Streamlit dashboard; uses the exact saved model and shared inference code."""
 import streamlit as st
 import pandas as pd
 import plotly.express as px
-from src.visualization import start, metrics, art
-from src.data_loader import load, FEATURES
+from src.config import ARTIFACT_PATH, DATA_PATH, FEATURES, INPUTS, TARGET, TYPES
+from src.data_loader import load
+from src.artifacts import load_model, sha256
 from src.preprocessing import split
-from src.anomaly_detector import fit
 from src.prediction import score, inspect
 from src.evaluation import evaluate
-
-
-@st.cache_resource
-def trained(train, rate):
-    return fit(train, rate)
-
+from src.visualization import start, metrics
 
 page = start()
-state = st.session_state
+st.title("AnomalyWatch" if page == "Overview" else page)
+
+@st.cache_resource
+def get_model(path, stamp):
+    return load_model(path)
+
+@st.cache_data
+def get_data(path, stamp):
+    return load(path)
+
 try:
-    df = st.cache_data(load)()
-    train, test = split(df)
-    state.setdefault("rate", 0.04)
-    if page == 2:
-        with st.form("settings"):
-            rate = st.slider("Training contamination", 0.01, 0.2, state.rate, 0.01)
-            if st.form_submit_button("Train model"):
-                state.rate = rate
-    with st.spinner("Fitting reference forest…"):
-        model = trained(train, state.rate)
-        out = score(model, test)
-    st.caption(
-        f"AI4I 2020 · Synthetic records · Fitted on {len(train):,} rows · {state.rate:.1%} contamination · Alerts refer to the last {len(test):,} rows"
-    )
-    if page == 0:
-        metrics(
-            {
-                "Total records": len(df),
-                "Sensors": len(FEATURES),
-                "Normal": int((~out.flag).sum()),
-                "Unusual": int(out.flag.sum()),
-                "Alert rate": f"{out.flag.mean():.2%}",
-            }
-        )
-        a, b = st.columns([2, 1])
-        with a:
-            art()
-        with b:
-            st.subheader("Reference profile")
-            st.write(
-                "The forest isolates unusual sensor combinations. Inspect a reading or compare alerts with recorded failure labels."
-            )
-            st.success("Forest trained")
-    elif page == 1:
-        sensor = st.selectbox("Measurement", FEATURES)
-        st.plotly_chart(px.histogram(df, x=sensor, color_discrete_sequence=["#0F766E"]))
-        st.dataframe(
-            df[FEATURES].describe().T.assign(missing=df[FEATURES].isna().sum())
-        )
-        st.plotly_chart(
-            px.imshow(
-                df[FEATURES].corr(),
-                text_auto=".2f",
-                color_continuous_scale="RdBu_r",
-                zmin=-1,
-                zmax=1,
-            )
-        )
-        st.dataframe(df)
-    elif page == 2:
-        flags = out[out.flag]
-        st.write(
-            f"{len(flags)} held-out alerts at {state.rate:.1%} training contamination. Higher settings move the cutoff toward more common readings."
-        )
-        st.plotly_chart(px.histogram(out, x="score", color="flag"))
-        st.plotly_chart(
-            px.scatter(
-                out,
-                x=FEATURES[2],
-                y=FEATURES[3],
-                color="flag",
-                hover_data=["UDI", "score"],
-                color_discrete_map={True: "#DC2626", False: "#0F766E"},
-            )
-        )
-        st.dataframe(flags)
-        if len(flags):
-            with st.expander("Inspect alert"):
-                st.write(flags.set_index("UDI").loc[[st.selectbox("UDI", flags.UDI)]])
-    elif page == 3:
-        with st.form("reading"):
-            values = [
-                st.number_input(f, value=float(train[f].median())) for f in FEATURES
-            ]
-            submitted = st.form_submit_button("Inspect reading")
-        if submitted:
-            result = inspect(model, values)
-            st.dataframe(result)
-            st.write(
-                "Review unusual reading"
-                if result.flag.iloc[0]
-                else "Within the fitted range"
-            )
-            st.caption(
-                "Positive scores cross the alert cutoff. Magnitude is a margin, not a failure probability."
-            )
-        else:
-            art(True)
-    else:
-        report, cm = evaluate(out)
-        metrics(report)
-        st.write(
-            f"{len(out)} evaluation rows · {out['Machine failure'].sum()} labeled failures. A failure can look typical."
-        )
-        st.plotly_chart(
-            px.imshow(
-                cm,
-                text_auto=True,
-                x=["Normal", "Alert"],
-                y=["No failure", "Failure"],
-                labels=dict(x="Detector", y="Recorded"),
-            )
-        )
-except Exception as exc:
-    st.error(f"Check the local data, dependencies and model setup in README.md. {exc}")
+    model, meta = get_model(str(ARTIFACT_PATH), ARTIFACT_PATH.stat().st_mtime_ns)
+    df = get_data(str(DATA_PATH), DATA_PATH.stat().st_mtime_ns)
+    if sha256(DATA_PATH) != meta["dataset_sha256"]:
+        raise ValueError("Dataset changed. Run python main.py train before using the dashboard.")
+    _, _, test = split(df, model.config)
+    out = score(model, test)
+    report = evaluate(out, model.config.beta)
+except (OSError, ValueError) as exc:
+    st.error(f"Model/data unavailable: {exc}. Run python main.py train from the project folder.")
+    st.stop()
+
+st.sidebar.caption(model.classifier_name)
+st.sidebar.caption(f"Failure cutoff: {model.failure_threshold:.4f}")
+st.sidebar.caption(f"Novelty cutoff: {model.anomaly_threshold:.4f}")
+st.sidebar.caption("AI4I 2020 · synthetic dataset")
+st.caption("Failure scores are uncalibrated model scores; novelty scores are separate. Not a live equipment safety system.")
+
+if page == "Overview":
+    m = report["failure_classifier"]
+    metrics({"Dataset rows": f"{len(df):,}", "Held-out readings": f"{len(test):,}", "Recorded failures": report["failures"], "Review alerts": int(out.review_flag.sum())})
+    metrics({"Precision": f"{m['precision']:.1%}", "Recall": f"{m['recall']:.1%}", "F1": f"{m['f1']:.3f}", "Average precision": f"{m['average_precision']:.3f}"})
+    a,b = st.columns([2,1])
+    with a:
+        st.plotly_chart(px.scatter(out, x="Rotational speed [rpm]", y="Torque [Nm]", color="status", hover_data=["UDI","failure_score","anomaly_score"]), use_container_width=True)
+    with b:
+        st.subheader("Validation and test partitions")
+        st.dataframe(pd.DataFrame(meta["partitions"]).T, use_container_width=True)
+        st.write("Classifier identifies failure-like readings; Isolation Forest identifies unusual readings. Review alerts are either condition.")
+    st.subheader("Held-out review queue")
+    st.dataframe(out.loc[out.review_flag, ["UDI", *INPUTS, "status","failure_score","anomaly_score"]], use_container_width=True)
+elif page == "Sensor explorer":
+    field = st.selectbox("Sensor measurement", FEATURES)
+    st.plotly_chart(px.histogram(df, x=field, color=TARGET, marginal="box", barmode="overlay"), use_container_width=True)
+    st.dataframe(df[FEATURES].describe().T, use_container_width=True)
+    st.plotly_chart(px.imshow(df[FEATURES].corr(), text_auto=".2f", zmin=-1,zmax=1,color_continuous_scale="RdBu_r"), use_container_width=True)
+elif page == "Machine inspection":
+    with st.form("inspection"):
+        typ = st.selectbox("Product quality type", TYPES)
+        vals = []
+        for field in FEATURES:
+            r = model.reference_ranges[field]
+            vals.append(st.number_input(field, min_value=0.01 if field in FEATURES[:2] else 0.0,
+                                        value=r["median"], format="%.2f"))
+        submitted = st.form_submit_button("Analyze reading")
+    if submitted:
+        try:
+            row = inspect(model, vals, typ).iloc[0]
+            metrics({"Status": row.status, "Failure score": f"{row.failure_score:.4f}", "Novelty score": f"{row.anomaly_score:.4f}"})
+            if row.review_flag:
+                st.warning("Review this measurement.")
+            else:
+                st.success("No alert at the selected model cutoffs.")
+            if row.outside_training_range:
+                st.warning("Outside training range: " + row.out_of_range_sensors)
+            st.dataframe(row.to_frame("Value").astype(str), use_container_width=True)
+        except ValueError as exc:
+            st.error(str(exc))
+elif page == "Batch prediction":
+    st.download_button("Download CSV template", df[INPUTS].head(3).to_csv(index=False), "input_template.csv", "text/csv")
+    upload = st.file_uploader("Upload CSV with the six named input columns", type="csv")
+    if upload is not None:
+        try:
+            batch = score(model, pd.read_csv(upload))
+            metrics({"Rows": len(batch), "Failure flags": int(batch.failure_flag.sum()), "Novelty flags": int(batch.anomaly_flag.sum()), "Review alerts": int(batch.review_flag.sum())})
+            st.dataframe(batch, use_container_width=True)
+            st.download_button("Download predictions", batch.to_csv(index=False), "predictions.csv", "text/csv")
+        except (ValueError, pd.errors.ParserError) as exc:
+            st.error(str(exc))
+else:
+    st.subheader("Validation model comparison")
+    st.dataframe(pd.DataFrame(meta["validation_candidates"]), use_container_width=True)
+    st.subheader("Independent held-out metrics")
+    st.dataframe(pd.DataFrame({k:v for k,v in report.items() if isinstance(v,dict) and "precision" in v}).T, use_container_width=True)
+    m = report["failure_classifier"]
+    st.plotly_chart(px.imshow([[m["tn"],m["fp"]],[m["fn"],m["tp"]]], text_auto=True,
+                              x=["No alert","Failure flag"], y=["No failure","Failure"], color_continuous_scale="Blues"), use_container_width=True)
+    st.plotly_chart(px.histogram(out, x="failure_score", color=TARGET, barmode="overlay").add_vline(x=model.failure_threshold, line_dash="dash"), use_container_width=True)
+    st.subheader("Failure-mode coverage")
+    st.dataframe(pd.DataFrame(report["failure_modes"]).T, use_container_width=True)
+    st.caption("Modes absent from test cannot be evaluated. Anomaly comparison uses failure labels as a proxy, not anomaly ground truth.")

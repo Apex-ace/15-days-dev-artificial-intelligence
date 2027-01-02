@@ -1,30 +1,35 @@
-"""Check raw UCI records without changing the source file."""
-
-import pandas as pd
+"""Validate training data and new inference rows against one shared schema."""
 import numpy as np
-from pathlib import Path
+import pandas as pd
+from .config import DATA_PATH as FILE, FEATURES, INPUTS, FLAGS, TYPES
 
-FILE = Path(__file__).resolve().parents[1] / "data/raw/ai4i2020.csv"
-FEATURES = [
-    "Air temperature [K]",
-    "Process temperature [K]",
-    "Rotational speed [rpm]",
-    "Torque [Nm]",
-    "Tool wear [min]",
-]
-FLAGS = ["Machine failure", "TWF", "HDF", "PWF", "OSF", "RNF"]
-
+def validate_inputs(df):
+    if not isinstance(df, pd.DataFrame) or df.empty or not df.columns.is_unique:
+        raise ValueError("Provide a nonempty table with unique column names.")
+    missing = set(INPUTS) - set(df.columns)
+    if missing:
+        raise ValueError("Missing input columns: " + ", ".join(sorted(missing)))
+    x = df[INPUTS].copy()
+    x["Type"] = x["Type"].astype("string").str.strip().str.upper()
+    if not x["Type"].isin(TYPES).all():
+        raise ValueError("Type must be L, M or H.")
+    x[FEATURES] = x[FEATURES].apply(pd.to_numeric, errors="raise").astype(float)
+    vals = x[FEATURES].to_numpy()
+    if not np.isfinite(vals).all():
+        raise ValueError("All five sensor measurements must be finite and present.")
+    if (vals[:, :2] <= 0).any() or (vals[:, 2:] < 0).any():
+        raise ValueError("Temperatures must be positive Kelvin; speed, torque and wear cannot be negative.")
+    return x
 
 def load(path=FILE):
     df = pd.read_csv(path)
-    if df.empty or set(["UDI", "Product ID", "Type"] + FEATURES + FLAGS) - set(df):
-        raise ValueError("Expected all 14 AI4I fields.")
-    df[FEATURES] = df[FEATURES].apply(pd.to_numeric, errors="raise")
-    if (
-        not df.UDI.is_unique
-        or not df[FLAGS].isin([0, 1]).all().all()
-        or np.isinf(df[FEATURES]).any().any()
-        or df[FEATURES].isna().all().any()
-    ):
-        raise ValueError("Check identifiers, sensors and failure codes.")
+    expected = {"UDI", "Product ID", *INPUTS, *FLAGS}
+    if expected - set(df):
+        raise ValueError("Missing AI4I data fields: " + ", ".join(sorted(expected - set(df))))
+    x = validate_inputs(df)
+    df[INPUTS] = x
+    if df["UDI"].isna().any() or not df["UDI"].is_unique or not df["UDI"].is_monotonic_increasing:
+        raise ValueError("UDI must be unique, present and in original increasing order.")
+    if not df[FLAGS].isin([0, 1]).all().all():
+        raise ValueError("Failure labels must be 0 or 1.")
     return df

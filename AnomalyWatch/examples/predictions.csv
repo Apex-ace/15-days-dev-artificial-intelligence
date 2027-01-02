@@ -1,0 +1,4 @@
+Type,Air temperature [K],Process temperature [K],Rotational speed [rpm],Torque [Nm],Tool wear [min],Temperature difference [K],Mechanical power [W],Wear torque [Nm min],failure_score,failure_threshold,failure_flag,anomaly_score,anomaly_threshold,anomaly_flag,review_flag,status,outside_training_range,out_of_range_sensors
+M,300.8,312.0,1443.0,53.3,151.0,11.199999999999989,8054.195333787759,8048.299999999999,0.06778969474693894,0.5108211511810866,False,0.5665969227294406,0.576965752442324,False,False,No alert,False,
+L,300.3,311.7,1682.0,27.8,178.0,11.399999999999977,4896.653861493243,4948.400000000001,0.0,0.5108211511810866,False,0.5087224794630631,0.576965752442324,False,False,No alert,False,
+M,299.0,308.7,1500.0,40.2,30.0,9.699999999999989,6314.601233715485,1206.0,0.0,0.5108211511810866,False,0.4584078119994218,0.576965752442324,False,False,No alert,False,
