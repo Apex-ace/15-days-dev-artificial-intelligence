@@ -1,0 +1,546 @@
+{
+  "validation": [
+    {
+      "query": "At what hour does the college open?",
+      "expected_id": 1
+    },
+    {
+      "query": "Tell me the college address",
+      "expected_id": 3
+    },
+    {
+      "query": "I want to apply for admission online",
+      "expected_id": 6
+    },
+    {
+      "query": "Admission closing deadline please",
+      "expected_id": 9
+    },
+    {
+      "query": "BTech duration in years",
+      "expected_id": 12
+    },
+    {
+      "query": "Diploma lateral entry options",
+      "expected_id": 15
+    },
+    {
+      "query": "Computer science office location",
+      "expected_id": 17
+    },
+    {
+      "query": "Safety clothing for mechanical workshop",
+      "expected_id": 23
+    },
+    {
+      "query": "Borrow civil surveying instruments",
+      "expected_id": 28
+    },
+    {
+      "query": "Solar renewable energy practice",
+      "expected_id": 34
+    },
+    {
+      "query": "Borrow electronics microcontrollers",
+      "expected_id": 38
+    },
+    {
+      "query": "First semester starting date",
+      "expected_id": 42
+    },
+    {
+      "query": "Download exam admit card",
+      "expected_id": 48
+    },
+    {
+      "query": "Minimum attendance percentage",
+      "expected_id": 51
+    },
+    {
+      "query": "Library opening hours please",
+      "expected_id": 56
+    },
+    {
+      "query": "Renew borrowed library books",
+      "expected_id": 59
+    },
+    {
+      "query": "Does hostel mess provide food?",
+      "expected_id": 63
+    },
+    {
+      "query": "Bus stops and route list",
+      "expected_id": 67
+    },
+    {
+      "query": "Deadline for scholarship applications",
+      "expected_id": 74
+    },
+    {
+      "query": "Review my CV please",
+      "expected_id": 78
+    },
+    {
+      "query": "Internship approval letter procedure",
+      "expected_id": 82
+    },
+    {
+      "query": "Gym workout hours",
+      "expected_id": 89
+    },
+    {
+      "query": "Dates for dance auditions",
+      "expected_id": 93
+    },
+    {
+      "query": "Register for robot race",
+      "expected_id": 98
+    },
+    {
+      "query": "Student club membership process",
+      "expected_id": 101
+    },
+    {
+      "query": "Forgot my laboratory login password",
+      "expected_id": 107
+    },
+    {
+      "query": "Vegetarian options in canteen",
+      "expected_id": 113
+    },
+    {
+      "query": "Connect to wireless internet on campus",
+      "expected_id": 117
+    },
+    {
+      "query": "Need a bonafide proof certificate",
+      "expected_id": 122
+    },
+    {
+      "query": "Find assigned mentor",
+      "expected_id": 128
+    },
+    {
+      "query": "Funding for student project",
+      "expected_id": 133
+    },
+    {
+      "query": "Can tuition be split into installments",
+      "expected_id": 138
+    },
+    {
+      "query": "Thanks a lot",
+      "expected_id": 149
+    },
+    {
+      "query": "weather forecast for Mumbai",
+      "expected_id": null
+    },
+    {
+      "query": "what is the capital of France",
+      "expected_id": null
+    },
+    {
+      "query": "write a python sorting algorithm",
+      "expected_id": null
+    },
+    {
+      "query": "buy a new mobile phone",
+      "expected_id": null
+    },
+    {
+      "query": "college",
+      "expected_id": null
+    },
+    {
+      "query": "library",
+      "expected_id": null
+    },
+    {
+      "query": "fees",
+      "expected_id": null
+    },
+    {
+      "query": "hostel",
+      "expected_id": null
+    },
+    {
+      "query": "football world cup scores",
+      "expected_id": null
+    },
+    {
+      "query": "tell me a joke",
+      "expected_id": null
+    },
+    {
+      "query": "how to repair a washing machine",
+      "expected_id": null
+    },
+    {
+      "query": "xyz qqq nnn",
+      "expected_id": null
+    },
+    {
+      "query": "what about it?",
+      "expected_id": null
+    },
+    {
+      "query": "flight ticket prices",
+      "expected_id": null
+    },
+    {
+      "query": "stock market today",
+      "expected_id": null
+    }
+  ],
+  "test": [
+    {
+      "query": "Directions to the reception desk",
+      "expected_id": 5
+    },
+    {
+      "query": "Eligibility requirements for entering first year",
+      "expected_id": 8
+    },
+    {
+      "query": "Elective subject selection period",
+      "expected_id": 14
+    },
+    {
+      "query": "Core subjects in computer science department",
+      "expected_id": 16
+    },
+    {
+      "query": "Where are database practice labs?",
+      "expected_id": 20
+    },
+    {
+      "query": "Permission to operate the lathe",
+      "expected_id": 24
+    },
+    {
+      "query": "Subjects covered in civil engineering",
+      "expected_id": 26
+    },
+    {
+      "query": "Civil construction field visits",
+      "expected_id": 30
+    },
+    {
+      "query": "Electrical department office directions",
+      "expected_id": 32
+    },
+    {
+      "query": "Electrical control automation practice",
+      "expected_id": 35
+    },
+    {
+      "query": "Communications laboratory for electronics",
+      "expected_id": 40
+    },
+    {
+      "query": "Academic calendar availability",
+      "expected_id": 41
+    },
+    {
+      "query": "Winter vacation dates",
+      "expected_id": 43
+    },
+    {
+      "query": "Freshers induction date",
+      "expected_id": 44
+    },
+    {
+      "query": "Examination schedule location",
+      "expected_id": 46
+    },
+    {
+      "query": "Result grades online",
+      "expected_id": 47
+    },
+    {
+      "query": "Supplementary backlog examination registration",
+      "expected_id": 50
+    },
+    {
+      "query": "Track my attendance record",
+      "expected_id": 52
+    },
+    {
+      "query": "Report illness leave",
+      "expected_id": 54
+    },
+    {
+      "query": "Attendance shortage consequences",
+      "expected_id": 55
+    },
+    {
+      "query": "Directions to library",
+      "expected_id": 57
+    },
+    {
+      "query": "Access online journals and ebooks",
+      "expected_id": 60
+    },
+    {
+      "query": "Student housing availability in hostel",
+      "expected_id": 61
+    },
+    {
+      "query": "Hostel guest visiting rules",
+      "expected_id": 65
+    },
+    {
+      "query": "Is transport by college buses offered?",
+      "expected_id": 66
+    },
+    {
+      "query": "Campus bus departure timings",
+      "expected_id": 69
+    },
+    {
+      "query": "Scholarship application procedure",
+      "expected_id": 71
+    },
+    {
+      "query": "Scholarship income certificate documents",
+      "expected_id": 73
+    },
+    {
+      "query": "Track scholarship payment status",
+      "expected_id": 75
+    },
+    {
+      "query": "Placement drive registration",
+      "expected_id": 77
+    },
+    {
+      "query": "Aptitude preparation training dates",
+      "expected_id": 80
+    },
+    {
+      "query": "Find internship openings",
+      "expected_id": 81
+    },
+    {
+      "query": "Number of weeks for summer internship",
+      "expected_id": 83
+    },
+    {
+      "query": "Submit internship completion report",
+      "expected_id": 84
+    },
+    {
+      "query": "Campus sports playground facilities",
+      "expected_id": 86
+    },
+    {
+      "query": "Selection trials for sports team",
+      "expected_id": 88
+    },
+    {
+      "query": "Indoor chess and carrom facilities",
+      "expected_id": 90
+    },
+    {
+      "query": "Name of cultural festival",
+      "expected_id": 91
+    },
+    {
+      "query": "Register to perform at cultural festival",
+      "expected_id": 92
+    },
+    {
+      "query": "Exhibit artwork on campus",
+      "expected_id": 95
+    },
+    {
+      "query": "Campus technical festival events",
+      "expected_id": 96
+    },
+    {
+      "query": "Sign up for technical workshops",
+      "expected_id": 99
+    },
+    {
+      "query": "Show a prototype at exhibition",
+      "expected_id": 100
+    },
+    {
+      "query": "List the student societies",
+      "expected_id": 102
+    },
+    {
+      "query": "Coding club meeting schedule",
+      "expected_id": 103
+    },
+    {
+      "query": "Club membership charges",
+      "expected_id": 105
+    },
+    {
+      "query": "Computer laboratories opening times",
+      "expected_id": 106
+    },
+    {
+      "query": "Installed laboratory software",
+      "expected_id": 108
+    },
+    {
+      "query": "Report a broken lab PC",
+      "expected_id": 110
+    },
+    {
+      "query": "Canteen opening timings",
+      "expected_id": 111
+    },
+    {
+      "query": "Canteen directions",
+      "expected_id": 112
+    },
+    {
+      "query": "Standard canteen meal price",
+      "expected_id": 115
+    },
+    {
+      "query": "General campus amenities",
+      "expected_id": 116
+    },
+    {
+      "query": "Bicycle parking location",
+      "expected_id": 118
+    },
+    {
+      "query": "Campus health clinic directions",
+      "expected_id": 120
+    },
+    {
+      "query": "Admin office opening hours",
+      "expected_id": 121
+    },
+    {
+      "query": "Replace missing student identity card",
+      "expected_id": 123
+    },
+    {
+      "query": "Change my address in student records",
+      "expected_id": 125
+    },
+    {
+      "query": "Student support guidance services",
+      "expected_id": 126
+    },
+    {
+      "query": "Book a counselling appointment",
+      "expected_id": 127
+    },
+    {
+      "query": "Peer tutor help",
+      "expected_id": 129
+    },
+    {
+      "query": "Undergraduate research projects",
+      "expected_id": 131
+    },
+    {
+      "query": "Choose research project supervisor",
+      "expected_id": 132
+    },
+    {
+      "query": "Final project submission report template",
+      "expected_id": 135
+    },
+    {
+      "query": "Annual college tuition cost",
+      "expected_id": 136
+    },
+    {
+      "query": "Pay tuition online",
+      "expected_id": 137
+    },
+    {
+      "query": "Tuition payment due date",
+      "expected_id": 140
+    },
+    {
+      "query": "Morning greetings",
+      "expected_id": 143
+    },
+    {
+      "query": "How are you doing today",
+      "expected_id": 146
+    },
+    {
+      "query": "Introduce yourself campusbot",
+      "expected_id": 147
+    },
+    {
+      "query": "What topics can you help with?",
+      "expected_id": 148
+    },
+    {
+      "query": "Farewell for now",
+      "expected_id": 150
+    },
+    {
+      "query": "how many moons does Mars have",
+      "expected_id": null
+    },
+    {
+      "query": "calculate a mortgage repayment",
+      "expected_id": null
+    },
+    {
+      "query": "library services",
+      "expected_id": null
+    },
+    {
+      "query": "hostel accommodation and transport and fees",
+      "expected_id": null
+    },
+    {
+      "query": "student clubs",
+      "expected_id": null
+    },
+    {
+      "query": "canteen",
+      "expected_id": null
+    },
+    {
+      "query": "electrical",
+      "expected_id": null
+    },
+    {
+      "query": "price of train ticket to Pune",
+      "expected_id": null
+    },
+    {
+      "query": "show me photos of tigers",
+      "expected_id": null
+    },
+    {
+      "query": "recipe for chocolate cake",
+      "expected_id": null
+    },
+    {
+      "query": "give me my password",
+      "expected_id": null
+    },
+    {
+      "query": "qwertyuiop",
+      "expected_id": null
+    },
+    {
+      "query": "book a taxi",
+      "expected_id": null
+    },
+    {
+      "query": "when does the stock exchange open",
+      "expected_id": null
+    },
+    {
+      "query": "what is the score of today's cricket match",
+      "expected_id": null
+    }
+  ]
+}

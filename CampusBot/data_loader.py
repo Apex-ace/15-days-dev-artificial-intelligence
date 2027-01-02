@@ -1,8 +1,9 @@
 """Read and check the local enquiry records."""
 import json
-from pathlib import Path
+from config import DATA_FILE, EVAL_FILE
+from preprocessing import preprocess_text
 
-DATA_FILE = Path(__file__).parent / "data" / "knowledge_base.json"
+
 
 
 def validate_knowledge_base(data):
@@ -12,6 +13,7 @@ def validate_knowledge_base(data):
         raise ValueError("Expected a non-empty knowledge_base list.")
 
     ids = set()
+    questions = set()
     for number, entry in enumerate(entries, 1):
         if not isinstance(entry, dict):
             raise ValueError(f"Entry {number} must be an object.")
@@ -23,6 +25,10 @@ def validate_knowledge_base(data):
             value = entry.get(field)
             if not isinstance(value, str) or not value.strip():
                 raise ValueError(f"Entry {number} needs a valid {field}.")
+        question = preprocess_text(entry["question"])
+        if not question or question in questions:
+            raise ValueError(f"Entry {number} has an empty or duplicate normalized question.")
+        questions.add(question)
         words = entry.get("keywords")
         if not isinstance(words, list) or not all(
             isinstance(word, str) and word.isalpha() for word in words
@@ -43,3 +49,22 @@ def load_knowledge_base(path=DATA_FILE):
     except (OSError, UnicodeError) as error:
         raise ValueError(f"Cannot read knowledge base: {error}") from error
     return validate_knowledge_base(data)
+
+def load_evaluation(path=EVAL_FILE, entries=None):
+    with open(path, encoding="utf-8") as file:
+        data = json.load(file)
+    if set(data) != {"validation", "test"}:
+        raise ValueError("Expected validation and test query sets.")
+    ids = {e["id"] for e in entries} if entries is not None else None
+    originals = {preprocess_text(e["question"]) for e in entries} if entries is not None else set()
+    seen = set()
+    for split in ("validation", "test"):
+        if not isinstance(data[split], list) or not data[split]:
+            raise ValueError("Empty evaluation set.")
+        for row in data[split]:
+            q = preprocess_text(row["query"])
+            target = row["expected_id"]
+            if not q or q in seen or q in originals or (target is not None and (type(target) is not int or (ids is not None and target not in ids))):
+                raise ValueError(f"Invalid or overlapping evaluation query: {row}")
+            seen.add(q)
+    return data

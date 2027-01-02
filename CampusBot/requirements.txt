@@ -1,1 +1,4 @@
-# Python standard library only. No third-party packages are required.
+numpy==2.3.5
+scikit-learn==1.8.0
+joblib==1.5.3
+notebook>=7,<8

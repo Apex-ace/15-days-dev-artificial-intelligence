@@ -1,0 +1,194 @@
+[
+  {
+    "query": "Tell me the name of this institution",
+    "expected_id": 2
+  },
+  {
+    "query": "Can my parents take a campus tour?",
+    "expected_id": 4
+  },
+  {
+    "query": "What admission paperwork should I bring?",
+    "expected_id": 7
+  },
+  {
+    "query": "Where do I see my application progress?",
+    "expected_id": 10
+  },
+  {
+    "query": "List available degree branches",
+    "expected_id": 11
+  },
+  {
+    "query": "Is switching my engineering branch possible?",
+    "expected_id": 13
+  },
+  {
+    "query": "Which coding languages are taught in CSE?",
+    "expected_id": 18
+  },
+  {
+    "query": "Mechanical workshop directions",
+    "expected_id": 22
+  },
+  {
+    "query": "Concrete testing facilities for civil students",
+    "expected_id": 29
+  },
+  {
+    "query": "Lab to learn about generators and motors",
+    "expected_id": 33
+  },
+  {
+    "query": "Electronics soldering practice location",
+    "expected_id": 39
+  },
+  {
+    "query": "Where is my lecture schedule?",
+    "expected_id": 45
+  },
+  {
+    "query": "I want my exam marks rechecked",
+    "expected_id": 49
+  },
+  {
+    "query": "How can I correct missing attendance?",
+    "expected_id": 53
+  },
+  {
+    "query": "Maximum number of library books I may borrow",
+    "expected_id": 58
+  },
+  {
+    "query": "Process for requesting a hostel room",
+    "expected_id": 62
+  },
+  {
+    "query": "Hostel entry curfew",
+    "expected_id": 64
+  },
+  {
+    "query": "Need a college bus pass",
+    "expected_id": 68
+  },
+  {
+    "query": "Merit based scholarship availability",
+    "expected_id": 72
+  },
+  {
+    "query": "Practice interviews before recruitment",
+    "expected_id": 79
+  },
+  {
+    "query": "Are interns paid a stipend?",
+    "expected_id": 85
+  },
+  {
+    "query": "Borrow rackets and sports equipment",
+    "expected_id": 87
+  },
+  {
+    "query": "Join as a backstage volunteer",
+    "expected_id": 94
+  },
+  {
+    "query": "Hackathon team size limit",
+    "expected_id": 97
+  },
+  {
+    "query": "How to create a new student club",
+    "expected_id": 104
+  },
+  {
+    "query": "Book a slot in the computer laboratory",
+    "expected_id": 109
+  },
+  {
+    "query": "Digital payment at canteen",
+    "expected_id": 114
+  },
+  {
+    "query": "Wheelchair access to classrooms",
+    "expected_id": 119
+  },
+  {
+    "query": "Request academic transcript copies",
+    "expected_id": 124
+  },
+  {
+    "query": "Submit a student grievance",
+    "expected_id": 130
+  },
+  {
+    "query": "Publish research papers as student",
+    "expected_id": 134
+  },
+  {
+    "query": "Download tuition payment receipt",
+    "expected_id": 139
+  },
+  {
+    "query": "Howdy",
+    "expected_id": 142
+  },
+  {
+    "query": "how far away is Jupiter",
+    "expected_id": null
+  },
+  {
+    "query": "show me cricket news",
+    "expected_id": null
+  },
+  {
+    "query": "what is my bank balance",
+    "expected_id": null
+  },
+  {
+    "query": "teach me to cook pasta",
+    "expected_id": null
+  },
+  {
+    "query": "admission",
+    "expected_id": null
+  },
+  {
+    "query": "scholarship",
+    "expected_id": null
+  },
+  {
+    "query": "bus",
+    "expected_id": null
+  },
+  {
+    "query": "exam",
+    "expected_id": null
+  },
+  {
+    "query": "book a hotel in Delhi",
+    "expected_id": null
+  },
+  {
+    "query": "find recent movie reviews",
+    "expected_id": null
+  },
+  {
+    "query": "translate Spanish to French",
+    "expected_id": null
+  },
+  {
+    "query": "zzzz aaa www",
+    "expected_id": null
+  },
+  {
+    "query": "which one?",
+    "expected_id": null
+  },
+  {
+    "query": "what is the price of gold",
+    "expected_id": null
+  },
+  {
+    "query": "tell me the weather tomorrow",
+    "expected_id": null
+  }
+]
