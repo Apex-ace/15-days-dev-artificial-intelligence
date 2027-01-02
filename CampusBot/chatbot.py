@@ -1,5 +1,7 @@
 """Simple whole-word rules for college enquiries."""
 import re
+import math
+from collections import Counter
 
 FALLBACK = ("I couldn't match that question. Try a different wording "
             "or type menu and choose 2 to see the categories.")
@@ -25,15 +27,22 @@ def find_best_match(question, entries):
     tokens = cleaned.split()
     best = None
     highest = 0
+    tied = False
+    frequencies = Counter(word.lower() for entry in entries for word in set(entry["keywords"]))
+    weights = {word: 1 + math.log((1 + len(entries)) / (1 + count)) for word, count in frequencies.items()}
     for entry in entries:
         if cleaned == preprocess_text(entry["question"]):
             return entry
-        score = match_keywords(tokens, entry["keywords"])
-        # Strict comparison keeps the first entry in a tie.
+        shared = set(tokens).intersection(word.lower() for word in entry["keywords"])
+        score = sum(weights[word] for word in sorted(shared))
+        # Ambiguous keyword rankings fall back rather than choosing arbitrarily.
         if score > highest:
             highest = score
             best = entry
-    return best
+            tied = False
+        elif score > 0 and math.isclose(score, highest, rel_tol=1e-12):
+            tied = True
+    return None if tied else best
 
 
 def get_response(question, entries):

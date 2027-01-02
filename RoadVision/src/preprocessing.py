@@ -19,6 +19,7 @@ def resize(im):
 
 
 def normalize(x):
-    if x.shape[-3:] != (32, 32, 3) or x.dtype != np.uint8:
+    x = np.asarray(x)
+    if x.ndim not in (3, 4) or x.shape[-3:] != (32, 32, 3) or x.dtype != np.uint8:
         raise ValueError("Expected RGB bytes at 32 × 32")
     return x.astype("float32") / 255

@@ -10,9 +10,15 @@ def matrix(frame, queries, method="TF-IDF"):
     return cosine_similarity(transform(queries), vectors).clip(-1, 1)
 
 
-def search(frame, query, threshold=0.2, method="TF-IDF", exclude=None):
+def search(frame, query, threshold=0.2, method="TF-IDF", exclude=None, top_k=5):
+    if not isinstance(top_k, int) or top_k < 1:
+        raise ValueError("top_k must be a positive integer.")
+    if not -1 <= threshold <= 1:
+        raise ValueError("Cosine threshold must be between -1 and 1.")
     if not clean(query):
         raise ValueError("Enter a title or description with words.")
-    pool = frame.drop(index=exclude) if exclude is not None else frame
+    pool = frame.drop(index=exclude, errors="ignore") if exclude is not None else frame
+    if pool.empty:
+        return pool.assign(score=[])
     scores = matrix(pool, [clean(query)], method)[0]
-    return pool.assign(score=scores)[scores >= threshold].nlargest(5, "score")
+    return pool.assign(score=scores)[scores >= threshold].nlargest(top_k, "score")

@@ -6,6 +6,7 @@ import plotly.express as px
 from src.visualization import start, metrics, art
 from src.data_loader import College
 from src.genetic_algorithm import evolve
+from src.export import schedule_frame
 from src.visualization import calendar
 
 page = start()
@@ -89,6 +90,7 @@ try:
             )
         else:
             st.success("No hard conflicts detected")
+            st.download_button("Download timetable CSV", schedule_frame(c, plan).to_csv(index=False), "schedule.csv", "text/csv")
         if page == 4:
             division = st.selectbox("Division", list(c.divisions))
             st.caption(
