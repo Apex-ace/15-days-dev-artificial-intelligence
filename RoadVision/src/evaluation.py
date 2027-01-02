@@ -6,6 +6,7 @@ from sklearn.metrics import (
     confusion_matrix,
 )
 from .preprocessing import normalize
+from .data_loader import NAMES
 import numpy as np
 
 
@@ -24,8 +25,8 @@ def evaluate(model, x, y, s):
             [
                 accuracy_score(truth, pred),
                 *precision_recall_fscore_support(
-                    truth, pred, average="macro", zero_division=0
+                    truth, pred, labels=list(range(len(NAMES))), average="macro", zero_division=0
                 )[:3],
             ],
         )
-    ), confusion_matrix(truth, pred)
+    ), confusion_matrix(truth, pred, labels=list(range(len(NAMES))))
