@@ -1,21 +1,62 @@
-"""Reproducible decision tree baseline."""
+"""Select a classifier by stratified 5-fold training CV, then refit and test."""
+from dataclasses import dataclass, asdict
+import json
+import numpy as np
 from sklearn.tree import DecisionTreeClassifier
-from sklearn.metrics import accuracy_score
-from sklearn.model_selection import train_test_split
+from sklearn.ensemble import RandomForestClassifier, ExtraTreesClassifier
+from sklearn.linear_model import LogisticRegression
+from sklearn.svm import SVC
+from sklearn.model_selection import cross_validate
+from sklearn.metrics import f1_score, accuracy_score
+from .config import Config, DATA, MODEL, FEATURES
+from .load_data import load_data, select_data
+from .preprocessing import split_data, validation_cv, pipeline
+from .evaluation import evaluate
+from .artifacts import save_model
 
+@dataclass
+class CropModel:
+    estimator: object
+    name: str
+    config: Config
+    ranges: dict
 
-def split_data(features, target):
-    """Reserve one fifth of the rows before fitting anything."""
-    return train_test_split(
-        features, target, test_size=0.2, random_state=42, stratify=target
-    )
+def candidates(config):
+    return {
+        "Decision tree baseline":pipeline(DecisionTreeClassifier(random_state=config.seed)),
+        "Random forest":pipeline(RandomForestClassifier(n_estimators=220,random_state=config.seed,n_jobs=2)),
+        "Extra trees":pipeline(ExtraTreesClassifier(n_estimators=220,random_state=config.seed,n_jobs=2)),
+        "RBF support vector classifier":pipeline(SVC(C=5,gamma="scale",probability=True,random_state=config.seed),True),
+        "Logistic regression":pipeline(LogisticRegression(C=5,max_iter=2000,random_state=config.seed),True)
+    }
 
+def ranked_macro_f1(model, x, y):
+    return f1_score(y,model.classes_[np.argmax(model.predict_proba(x),axis=1)],average="macro")
 
-def make_model():
-    """Return an unfitted estimator."""
-    return DecisionTreeClassifier(random_state=42)
+def ranked_accuracy(model, x, y):
+    return accuracy_score(y,model.classes_[np.argmax(model.predict_proba(x),axis=1)])
 
-
-def evaluate(model, features, target):
-    """Measure accuracy on unseen rows."""
-    return accuracy_score(target, model.predict(features))
+def train(data=DATA, artifact=MODEL, config=Config()):
+    df = load_data(data)
+    X,y = select_data(df)
+    X_train,X_test,y_train,y_test = split_data(X,y,config)
+    cv = validation_cv(y_train,config)
+    models = candidates(config)
+    comparison = []
+    for name, model in models.items():
+        result = cross_validate(model,X_train,y_train,cv=cv,scoring={"macro_f1":ranked_macro_f1,"accuracy":ranked_accuracy},n_jobs=1,error_score="raise")
+        comparison.append({"name":name,"cv_macro_f1":float(np.mean(result["test_macro_f1"])),
+                           "cv_macro_f1_std":float(np.std(result["test_macro_f1"])),
+                           "cv_accuracy":float(np.mean(result["test_accuracy"]))})
+    best = max(comparison,key=lambda r:(r["cv_macro_f1"],r["cv_accuracy"]))
+    estimator = models[best["name"]].fit(X_train,y_train)
+    ranges = {f:{"min":float(X_train[f].min()),"max":float(X_train[f].max())} for f in FEATURES}
+    bundle = CropModel(estimator,best["name"],config,ranges)
+    metrics = evaluate(estimator,X_test,y_test)
+    metadata = {"dataset_rows":len(df),"train_rows":len(X_train),"test_rows":len(X_test),
+                "test_indices":X_test.index.tolist(),"config":asdict(config),"model":bundle.name,
+                "comparison":comparison,"test":metrics}
+    save_model(bundle,metadata,artifact,data)
+    print(json.dumps({"model":bundle.name,"comparison":comparison,
+                      "test":{k:v for k,v in metrics.items() if isinstance(v,float)}},indent=2))
+    return bundle,metadata

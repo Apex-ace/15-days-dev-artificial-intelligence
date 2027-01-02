@@ -1,50 +1,54 @@
-"""Run CropSuggest from a terminal."""
-import math
-
-from src.load_data import load_data, select_data
-from src.predict import predict
-from src.train import evaluate, make_model, split_data
-
-PROMPTS = [
-    "N ratio",
-    "P ratio",
-    "K ratio",
-    "Temperature (C)",
-    "Relative humidity (%)",
-    "Soil pH",
-    "Rainfall (mm)",
-]
-
-
-def read_values():
-    """Collect finite numeric values in feature order."""
-    values = []
-    for prompt in PROMPTS:
-        value = float(input(prompt + ": "))
-        if not math.isfinite(value):
-            raise ValueError("Please use finite numbers.")
-        values.append(value)
-    return values
-
+"""Train and use CropSuggest from a terminal."""
+import argparse
+import json
+from pathlib import Path
+import pandas as pd
+from src.config import DATA, MODEL, FEATURES, PROMPTS, Config
+from src.train import train
+from src.artifacts import load_model
+from src.predict import predict,predict_batch
 
 def main():
-    print("CropSuggest | Crop recommendation")
-    frame = load_data()
-    print("Dataset shape:", frame.shape)
-    print(frame.head().to_string(index=False, max_colwidth=45))
-    features, target = select_data(frame)
-    X_train, X_test, y_train, y_test = split_data(features, target)
-    model = make_model()
-    model.fit(X_train, y_train)
-    score = evaluate(model, X_test, y_test)
-    print(f"Accuracy: {score:.2%}")
-    print("Educational prediction only. Consult a local agricultural expert before farming decisions.")
-    answer = predict(model, read_values())
-    print(f"Predicted crop: {answer}")
-
-
-if __name__ == "__main__":
+    parser=argparse.ArgumentParser(description=__doc__)
+    sub=parser.add_subparsers(dest="command")
+    t=sub.add_parser("train")
+    t.add_argument("--data",type=Path,default=DATA)
+    t.add_argument("--artifact",type=Path,default=MODEL)
+    t.add_argument("--seed",type=int,default=42)
+    t.add_argument("--folds",type=int,default=5)
+    t.add_argument("--test-size",type=float,default=.2)
+    t.add_argument("--low-score",type=float,default=.65)
+    p=sub.add_parser("predict")
+    p.add_argument("--values",nargs=7,type=float,metavar="VALUE")
+    p.add_argument("--input",type=Path)
+    p.add_argument("--output",type=Path)
+    p.add_argument("--artifact",type=Path,default=MODEL)
+    p.add_argument("--data",type=Path,default=DATA)
+    args=parser.parse_args()
+    if args.command=="train":
+        train(args.data,args.artifact,Config(args.seed,args.test_size,args.folds,args.low_score))
+        return
     try:
-        main()
-    except (OSError, ValueError, EOFError, KeyboardInterrupt) as error:
-        raise SystemExit(f"Cannot continue: {error or 'input cancelled'}")
+        model,_=load_model(getattr(args,"artifact",MODEL),getattr(args,"data",DATA))
+        if args.command=="predict" and args.input:
+            if args.values or not args.output:
+                parser.error("CSV prediction requires --input and --output, without --values.")
+            result=predict_batch(model,pd.read_csv(args.input))
+            args.output.parent.mkdir(parents=True,exist_ok=True)
+            result.to_csv(args.output,index=False)
+            print(f"Predictions saved to {args.output}")
+            return
+        if args.command=="predict" and args.output:
+            parser.error("--output requires --input.")
+        values=getattr(args,"values",None)
+        if values is None:
+            print("CropSuggest — educational crop label prediction")
+            values=[float(input(prompt+": ")) for prompt in PROMPTS]
+        row=predict(model,values)
+        print(row.to_json(indent=2))
+        print("Scores are model estimates, not guarantees of field suitability or yield. Consult local agricultural expertise.")
+    except (OSError,ValueError,EOFError,KeyboardInterrupt) as e:
+        parser.exit(1,f"Cannot continue: {e or 'input cancelled'}\n")
+
+if __name__=="__main__":
+    main()
