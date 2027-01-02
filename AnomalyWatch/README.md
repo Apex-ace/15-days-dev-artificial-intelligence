@@ -219,3 +219,25 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for development conventions, evidence and
 ### Acknowledgements
 
 Thanks to the JIT ACM Student Chapter, the maintainers of the libraries listed above and the benchmark creators credited in Inputs.
+
+
+## Senior engineering workflow
+
+Run from the project directory after installing the original requirements.
+
+```sh
+python -m src.experiment --output models/selected
+python -m src.infer --model models/selected --input sample.json
+```
+
+For inference, create sample.json containing exactly the feature names from the saved metadata.json. Artifacts are only for trusted local training and must use the recorded scikit-learn version.
+
+
+## Major release: Ordered batch sensor monitoring and drift incidents
+
+```sh
+python -m src.monitor train
+python -m src.monitor scan --input data/raw/ai4i2020.csv --output monitor_output
+```
+
+For operational validation, scan newly collected data. The bundled CSV is an illustrative replay, not an independent prospective evaluation.

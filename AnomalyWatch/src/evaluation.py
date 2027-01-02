@@ -17,4 +17,5 @@ def evaluate(out):
         "Recall": r,
         "F1": f,
         "Average precision": average_precision_score(y, out.score),
+        "Alert rate": float(out.flag.mean()),
     }, confusion_matrix(y, out.flag, labels=[0, 1])

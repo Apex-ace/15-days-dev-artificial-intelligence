@@ -155,3 +155,24 @@ Potential directions include clarification prompts for tied matches, Marathi and
 ## Data Privacy and Ethical Usage
 
 CampusBot does not save chat logs, modify the dataset or send queries over the network. Keep examples fictional. Never include real student records, credentials, contact information or private conversations in the dataset, issues or screenshots. For real decisions about admissions, fees or academic deadlines, consult the relevant institution.
+
+
+## Senior engineering workflow
+
+Run from the project directory after installing the original requirements.
+
+```sh
+python review.py
+python review.py --query 'library hours'
+```
+Diagnostics are not independent accuracy estimates; no labeled production queries or interactions were supplied.
+
+
+## Major release: Persistent support session and knowledge-gap queue
+
+```sh
+python support.py
+python support.py --review
+```
+
+Questions and feedback are stored in a local SQLite database. Use synthetic or approved data; do not put sensitive personal information in the log.
