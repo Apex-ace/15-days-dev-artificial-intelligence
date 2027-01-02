@@ -1,36 +1,25 @@
-"""Read the catalogue without changing the original CSV."""
-from pathlib import Path
-
+"""Load and validate the original catalogue without modifying source bytes."""
 import pandas as pd
-
-DATA_FILE = Path(__file__).parent / "data" / "movies.csv"
-COLUMNS = {
-    "movie_id", "title", "release_year", "genres", "director", "cast",
-    "language", "duration", "rating", "vote_count", "description", "country",
-}
-
+from config import DATA_FILE,COLUMNS
+from preprocessing import prepare
 
 def validate_dataset(movies):
-    """Report problems that would make selection or ranking unreliable."""
-    missing = COLUMNS.difference(movies.columns)
-    if missing:
-        raise ValueError("Missing columns: " + ", ".join(sorted(missing)))
-    if movies.empty:
-        raise ValueError("The catalogue contains no movies.")
-    for column in ("movie_id", "title", "genres", "description"):
-        if movies[column].str.strip().eq("").any():
-            raise ValueError(f"Empty value in {column}.")
-    if not movies["movie_id"].is_unique:
+    missing=set(COLUMNS)-set(movies)
+    if movies.empty or missing or not movies.columns.is_unique:
+        raise ValueError(f"Invalid catalogue; missing columns: {sorted(missing)}")
+    for col in ("movie_id","title","genres","description"):
+        if movies[col].str.strip().eq("").any():
+            raise ValueError(f"Empty value in {col}.")
+    if not movies.movie_id.str.strip().is_unique:
         raise ValueError("Each movie needs a unique ID.")
-
+    m=prepare(movies)
+    if not m.genre_set.map(bool).all() or m.plot_text.eq("").any() or m.title_key.eq("").any():
+        raise ValueError("Every movie requires meaningful genres, title and description.")
+    return m
 
 def load_movies(path=DATA_FILE):
-    """Keep IDs as text so a missing optional field cannot change their type."""
     try:
-        movies = pd.read_csv(path, dtype=str, keep_default_na=False)
-    except pd.errors.EmptyDataError as error:
-        raise ValueError("The catalogue is empty.") from error
-    if "movie_id" in movies:
-        movies["movie_id"] = movies["movie_id"].str.strip()
-    validate_dataset(movies)
-    return movies
+        m=pd.read_csv(path,dtype=str,keep_default_na=False)
+    except pd.errors.EmptyDataError as exc:
+        raise ValueError("Empty catalogue.") from exc
+    return validate_dataset(m)
