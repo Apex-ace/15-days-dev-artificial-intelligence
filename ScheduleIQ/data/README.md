@@ -12,5 +12,5 @@ Original fictional college records. No institutional records or external dataset
 |availability.csv · 600 × 3|faculty_id and slot_id composite key, available 1 for eligible and 0 for blocked|
 |teaching_assignments.csv · 48 × 4|assignment_id key, faculty_id instructor, subject_id course, division_id cohort|
 
-For example `S00A,F00,S00,CSE-A` expands into two weekly sessions. No target labels are supplied. The decision variables are the room and start slot for each of 96 sessions. Lunch separates 11–12 from 13–14. Teaching labs share a general room pool. Preserve the day-major slot order and six slots per day.
+For example `S00A,F00,S00,CSE-A` expands into two weekly sessions. No target labels are supplied. The decision variables are the room and start slot for each of 96 sessions. Lunch separates 11–12 from 13–14. Teaching labs share a general room pool. Preserve day-major contiguous slot IDs starting at zero and consecutive period numbers within each day. The optimizer supports variable numbers of periods and days.
 

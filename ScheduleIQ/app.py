@@ -1,122 +1,38 @@
-"""Launch the ScheduleIQ Streamlit interface from the project directory."""
-
+"""Minimal optional Streamlit interface; uses the same configuration and solver as CLI."""
+from pathlib import Path
 import streamlit as st
-import pandas as pd
-import plotly.express as px
-from src.visualization import start, metrics, art
-from src.data_loader import College
-from src.genetic_algorithm import evolve
-from src.visualization import calendar
+from src.config import Config
+from src.data_loader import College, DEFAULT_DATA
+from src.optimizer import solve
+from src.output import schedule_frame,timetable,metrics
 
-page = start()
-state = st.session_state
-try:
-    c = st.cache_resource(College)()
-    result = state.get("run")
-    if page == 0:
-        a, b = st.columns([4, 5])
-        with a:
-            metrics({"Faculty": len(c.faculty), "Divisions": len(c.divisions)})
-            metrics(
-                {
-                    "Classrooms": sum(
-                        r.room_type == "Theory" for r in c.rooms.values()
-                    ),
-                    "Labs": sum(r.room_type == "Lab" for r in c.rooms.values()),
-                }
-            )
-            st.write(f"{len(c.events)} weekly sessions · Monday to Friday")
-            st.info(
-                f"{len(result[1])} hard violations" if result else "Ready to generate"
-            )
-        with b:
-            art()
-    elif page == 1:
-        st.success("Session catalogue validated")
-        name = st.selectbox(
-            "Register",
-            list(c.tables),
-            format_func=lambda k: k.replace("_", " ").title(),
-        )
-        st.dataframe(c.tables[name], width="stretch")
-    elif page == 2:
-        f = st.selectbox(
-            "Instructor",
-            list(c.faculty),
-            format_func=lambda k: c.faculty[k].faculty_name,
-        )
-        hours = sum(e.duration for e in c.events.values() if e.faculty == f)
-        st.write(f"{hours} of {c.faculty[f].maximum_weekly_hours} hours allocated")
-        grid = c.tables["timeslots"].copy()
-        grid["Status"] = [
-            "Available" if (f, t) in c.free else "Unavailable" for t in grid.slot_id
-        ]
-        st.table(
-            grid.pivot(index="start_time", columns="weekday", values="Status")[
-                ["Mon", "Tue", "Wed", "Thu", "Fri"]
-            ].style.map(
-                lambda v: "color:#047857" if v == "Available" else "color:#B91C1C"
-            )
-        )
-    elif page == 3:
-        with st.form("search"):
-            a, b = st.columns(2)
-            size = a.slider("Population", 6, 60, 24)
-            generations = b.slider("Generations", 1, 100, 30)
-            rate = a.slider("Mutation probability", 0.0, 0.5, 0.04, 0.01)
-            seed = b.number_input("Seed", 0, 999999, 42)
-            if st.form_submit_button("Generate schedule", type="primary"):
-                bar = st.progress(0.0)
-                state.run = result = evolve(
-                    c, size, generations, rate, seed, bar.progress
-                )
-        if result:
-            metrics(
-                {
-                    "Best fitness": result[2].best.iloc[-1],
-                    "Hard violations": len(result[1]),
-                }
-            )
-    elif result is None:
-        art(True)
-        st.info("Use Generate Timetable to start an optimization run.")
+st.title("ScheduleIQ")
+folder=st.text_input("Data directory",str(DEFAULT_DATA))
+seed=st.number_input("Random seed",min_value=0,value=42)
+repeat=st.number_input("Repeated subject weight",min_value=0,value=4)
+balance=st.number_input("Daily overload weight",min_value=0,value=3)
+gap=st.number_input("Idle periods weight",min_value=0,value=1)
+limit=st.number_input("MILP time limit (seconds)",min_value=1,value=15)
+if st.button("Generate timetable"):
+    st.session_state.pop("schedule_result",None)
+    try:
+        c=College(Path(folder))
+        cfg=Config(repeat_weight=int(repeat),balance_weight=int(balance),gap_weight=int(gap),seed=int(seed),time_limit=float(limit))
+        with st.spinner("Optimizing timetable"):
+            result=solve(c,cfg)
+        st.session_state.schedule_result=(c,cfg,result)
+    except (ValueError,OSError) as exc:
+        st.error(str(exc))
+if "schedule_result" in st.session_state:
+    c,cfg,r=st.session_state.schedule_result
+    st.write(metrics(c,r,cfg))
+    if r.plan:
+        resource=st.selectbox("View by",["division","faculty","room"])
+        ids={"division":c.divisions,"faculty":c.faculty,"room":c.rooms}[resource]
+        identifier=st.selectbox("Resource",list(ids))
+        st.dataframe(timetable(c,r.plan,resource,identifier))
+        df=schedule_frame(c,r.plan)
+        st.dataframe(df)
+        st.download_button("Download timetable",df.to_csv(index=False),"schedule.csv","text/csv")
     else:
-        plan, errors, history, elapsed = result
-        if errors:
-            st.error(f"Best candidate has {len(errors)} hard violations.")
-            st.dataframe(
-                pd.DataFrame(errors, columns=["Constraint", "Sessions or faculty"])
-            )
-        else:
-            st.success("No hard conflicts detected")
-        if page == 4:
-            division = st.selectbox("Division", list(c.divisions))
-            st.caption(
-                "Green · Theory     /     Blue · Laboratory     /     Red · Conflict"
-            )
-            st.dataframe(
-                calendar(c, plan, division, errors),
-                width="stretch",
-                row_height=84,
-                height=640,
-                column_config={
-                    d: st.column_config.TextColumn(width=205)
-                    for d in ["Mon", "Tue", "Wed", "Thu", "Fri"]
-                },
-            )
-        else:
-            metrics(
-                {
-                    "Generations": len(history),
-                    "Seconds": elapsed,
-                    "Soft cost": history.soft.iloc[-1],
-                    "Hard violations": len(errors),
-                }
-            )
-            st.plotly_chart(
-                px.line(history, y=["best", "average"], title="Population fitness")
-            )
-            st.line_chart(history[["hard", "soft"]])
-            st.dataframe(history)
-except Exception as exc:
-    st.error(f"Check the local data, dependencies and model setup in README.md. {exc}")
+        st.error("No validated timetable available.")

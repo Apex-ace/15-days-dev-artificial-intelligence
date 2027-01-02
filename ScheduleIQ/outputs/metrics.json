@@ -1,0 +1,27 @@
+{
+  "status": "OPTIMAL",
+  "method": "constraint search (zero lower bound)",
+  "objective": 0,
+  "lower_bound": 0,
+  "penalties": {
+    "repeated_sessions": 0,
+    "overload_periods": 0,
+    "idle_periods": 0
+  },
+  "hard_violations": 0,
+  "required_sessions": 96,
+  "scheduled_sessions": 96,
+  "required_periods": 112,
+  "scheduled_periods": 112,
+  "elapsed_seconds": 0.1254,
+  "issues": [],
+  "config": {
+    "repeat_weight": 4,
+    "balance_weight": 3,
+    "gap_weight": 1,
+    "seed": 42,
+    "restarts": 12,
+    "iterations": 12000,
+    "time_limit": 15
+  }
+}

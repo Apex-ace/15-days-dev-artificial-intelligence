@@ -1,0 +1,97 @@
+session_id,division_id,subject_id,subject_name,faculty_id,faculty_name,room_id,room_name,room_capacity,student_count,subject_type,weekday,period,slot_id,start_time,end_time,duration_periods
+S10A-0,AI & DS-A,S10,Statistics,F10,Mira Korin,R8,Hall 109,64,35,Theory,Mon,1,0,09:00,10:00,1
+S31A-0,ME-A,S31,Materials,F31,Niko Tanor,R4,Hall 105,64,35,Theory,Mon,1,0,09:00,10:00,1
+S14A-1,AI & DS-A,S14,Data Ethics,F14,Lina Korin,R3,Hall 104,64,35,Theory,Mon,2,1,10:00,11:00,1
+S25A-0,ENTC-A,S25,Electronics Lab,F20,Mira Meru,R13,Lab 4,64,35,Lab,Mon,2,1,10:00,12:00,2
+S30A-0,ME-A,S30,Dynamics,F30,Mira Tanor,R9,Hall 110,64,35,Theory,Mon,2,1,10:00,11:00,1
+S12A-0,AI & DS-A,S12,Learning,F12,Asha Korin,R8,Hall 109,64,35,Theory,Mon,3,2,11:00,12:00,1
+S00B-1,CSE-B,S00,Algorithms,F00,Mira Verin,R7,Hall 108,64,46,Theory,Mon,3,2,11:00,12:00,1
+S21B-0,ENTC-B,S21,Circuits,F21,Niko Meru,R5,Hall 106,64,46,Theory,Mon,3,2,11:00,12:00,1
+S33A-0,ME-A,S33,Thermodynamics,F33,Dev Tanor,R6,Hall 107,64,35,Theory,Mon,3,2,11:00,12:00,1
+S15B-1,AI & DS-B,S15,Data Lab,F10,Mira Korin,R11,Lab 2,64,46,Lab,Mon,4,3,13:00,15:00,2
+S01A-0,CSE-A,S01,Databases,F01,Niko Verin,R8,Hall 109,64,35,Theory,Mon,4,3,13:00,14:00,1
+S05B-0,CSE-B,S05,Programming Lab,F00,Mira Verin,R13,Lab 4,64,46,Lab,Mon,4,3,13:00,15:00,2
+S24A-1,ENTC-A,S24,Sensors,F24,Lina Meru,R3,Hall 104,64,35,Theory,Mon,4,3,13:00,14:00,1
+S20B-0,ENTC-B,S20,Signals,F20,Mira Meru,R2,Hall 103,64,46,Theory,Mon,4,3,13:00,14:00,1
+S32B-1,ME-B,S32,Fluids,F32,Asha Tanor,R6,Hall 107,64,46,Theory,Mon,4,3,13:00,14:00,1
+S03A-0,CSE-A,S03,Systems,F03,Dev Verin,R0,Hall 101,36,35,Theory,Mon,5,4,14:00,15:00,1
+S23B-0,ENTC-B,S23,Control,F23,Dev Meru,R5,Hall 106,64,46,Theory,Mon,5,4,14:00,15:00,1
+S35B-0,ME-B,S35,Mechanics Lab,F30,Mira Tanor,R12,Lab 3,64,46,Lab,Mon,5,4,14:00,16:00,2
+S10B-1,AI & DS-B,S10,Statistics,F10,Mira Korin,R4,Hall 105,64,46,Theory,Mon,6,5,15:00,16:00,1
+S00A-1,CSE-A,S00,Algorithms,F00,Mira Verin,R7,Hall 108,64,35,Theory,Mon,6,5,15:00,16:00,1
+S02A-0,CSE-A,S02,Networks,F02,Asha Verin,R8,Hall 109,64,35,Theory,Tue,1,6,09:00,10:00,1
+S04B-0,CSE-B,S04,Logic,F04,Lina Verin,R6,Hall 107,64,46,Theory,Tue,1,6,09:00,10:00,1
+S20A-0,ENTC-A,S20,Signals,F20,Mira Meru,R4,Hall 105,64,35,Theory,Tue,1,6,09:00,10:00,1
+S32A-1,ME-A,S32,Fluids,F32,Asha Tanor,R3,Hall 104,64,35,Theory,Tue,1,6,09:00,10:00,1
+S00A-0,CSE-A,S00,Algorithms,F00,Mira Verin,R3,Hall 104,64,35,Theory,Tue,2,7,10:00,11:00,1
+S02B-0,CSE-B,S02,Networks,F02,Asha Verin,R4,Hall 105,64,46,Theory,Tue,2,7,10:00,11:00,1
+S21A-0,ENTC-A,S21,Circuits,F21,Niko Meru,R8,Hall 109,64,35,Theory,Tue,2,7,10:00,11:00,1
+S35A-0,ME-A,S35,Mechanics Lab,F30,Mira Tanor,R11,Lab 2,64,35,Lab,Tue,2,7,10:00,12:00,2
+S04A-0,CSE-A,S04,Logic,F04,Lina Verin,R3,Hall 104,64,35,Theory,Tue,3,8,11:00,12:00,1
+S03B-0,CSE-B,S03,Systems,F03,Dev Verin,R7,Hall 108,64,46,Theory,Tue,3,8,11:00,12:00,1
+S22A-1,ENTC-A,S22,Antennas,F22,Asha Meru,R9,Hall 110,64,35,Theory,Tue,3,8,11:00,12:00,1
+S20B-1,ENTC-B,S20,Signals,F20,Mira Meru,R6,Hall 107,64,46,Theory,Tue,3,8,11:00,12:00,1
+S11A-1,AI & DS-A,S11,Linear Algebra,F11,Niko Korin,R8,Hall 109,64,35,Theory,Tue,4,9,13:00,14:00,1
+S12B-1,AI & DS-B,S12,Learning,F12,Asha Korin,R6,Hall 107,64,46,Theory,Tue,4,9,13:00,14:00,1
+S25B-1,ENTC-B,S25,Electronics Lab,F20,Mira Meru,R13,Lab 4,64,46,Lab,Tue,4,9,13:00,15:00,2
+S31B-1,ME-B,S31,Materials,F31,Niko Tanor,R2,Hall 103,64,46,Theory,Tue,4,9,13:00,14:00,1
+S15A-0,AI & DS-A,S15,Data Lab,F10,Mira Korin,R12,Lab 3,64,35,Lab,Tue,5,10,14:00,16:00,2
+S14B-1,AI & DS-B,S14,Data Ethics,F14,Lina Korin,R8,Hall 109,64,46,Theory,Tue,5,10,14:00,15:00,1
+S35B-1,ME-B,S35,Mechanics Lab,F30,Mira Tanor,R10,Lab 1,64,46,Lab,Tue,5,10,14:00,16:00,2
+S11B-1,AI & DS-B,S11,Linear Algebra,F11,Niko Korin,R5,Hall 106,64,46,Theory,Tue,6,11,15:00,16:00,1
+S01B-0,CSE-B,S01,Databases,F01,Niko Verin,R5,Hall 106,64,46,Theory,Wed,2,13,10:00,11:00,1
+S34A-0,ME-A,S34,Design,F34,Lina Tanor,R8,Hall 109,64,35,Theory,Wed,2,13,10:00,11:00,1
+S04B-1,CSE-B,S04,Logic,F04,Lina Verin,R5,Hall 106,64,46,Theory,Wed,3,14,11:00,12:00,1
+S32A-0,ME-A,S32,Fluids,F32,Asha Tanor,R9,Hall 110,64,35,Theory,Wed,3,14,11:00,12:00,1
+S04A-1,CSE-A,S04,Logic,F04,Lina Verin,R6,Hall 107,64,35,Theory,Wed,4,15,13:00,14:00,1
+S00B-0,CSE-B,S00,Algorithms,F00,Mira Verin,R2,Hall 103,64,46,Theory,Wed,4,15,13:00,14:00,1
+S24B-0,ENTC-B,S24,Sensors,F24,Lina Meru,R7,Hall 108,64,46,Theory,Wed,4,15,13:00,14:00,1
+S31A-1,ME-A,S31,Materials,F31,Niko Tanor,R9,Hall 110,64,35,Theory,Wed,4,15,13:00,14:00,1
+S13A-1,AI & DS-A,S13,Inference,F13,Dev Korin,R1,Hall 102,36,35,Theory,Wed,5,16,14:00,15:00,1
+S14B-0,AI & DS-B,S14,Data Ethics,F14,Lina Korin,R8,Hall 109,64,46,Theory,Wed,5,16,14:00,15:00,1
+S05A-1,CSE-A,S05,Programming Lab,F00,Mira Verin,R10,Lab 1,64,35,Lab,Wed,5,16,14:00,16:00,2
+S22A-0,ENTC-A,S22,Antennas,F22,Asha Meru,R0,Hall 101,36,35,Theory,Wed,5,16,14:00,15:00,1
+S21B-1,ENTC-B,S21,Circuits,F21,Niko Meru,R3,Hall 104,64,46,Theory,Wed,5,16,14:00,15:00,1
+S30B-0,ME-B,S30,Dynamics,F30,Mira Tanor,R4,Hall 105,64,46,Theory,Wed,5,16,14:00,15:00,1
+S11A-0,AI & DS-A,S11,Linear Algebra,F11,Niko Korin,R2,Hall 103,64,35,Theory,Wed,6,17,15:00,16:00,1
+S13B-0,AI & DS-B,S13,Inference,F13,Dev Korin,R9,Hall 110,64,46,Theory,Wed,6,17,15:00,16:00,1
+S23A-1,ENTC-A,S23,Control,F23,Dev Meru,R8,Hall 109,64,35,Theory,Wed,6,17,15:00,16:00,1
+S32B-0,ME-B,S32,Fluids,F32,Asha Tanor,R5,Hall 106,64,46,Theory,Wed,6,17,15:00,16:00,1
+S15B-0,AI & DS-B,S15,Data Lab,F10,Mira Korin,R11,Lab 2,64,46,Lab,Thu,1,18,09:00,11:00,2
+S03B-1,CSE-B,S03,Systems,F03,Dev Verin,R8,Hall 109,64,46,Theory,Thu,1,18,09:00,10:00,1
+S22B-0,ENTC-B,S22,Antennas,F22,Asha Meru,R7,Hall 108,64,46,Theory,Thu,1,18,09:00,10:00,1
+S30A-1,ME-A,S30,Dynamics,F30,Mira Tanor,R3,Hall 104,64,35,Theory,Thu,1,18,09:00,10:00,1
+S02B-1,CSE-B,S02,Networks,F02,Asha Verin,R6,Hall 107,64,46,Theory,Thu,2,19,10:00,11:00,1
+S25B-0,ENTC-B,S25,Electronics Lab,F20,Mira Meru,R10,Lab 1,64,46,Lab,Thu,2,19,10:00,12:00,2
+S34A-1,ME-A,S34,Design,F34,Lina Tanor,R1,Hall 102,36,35,Theory,Thu,2,19,10:00,11:00,1
+S11B-0,AI & DS-B,S11,Linear Algebra,F11,Niko Korin,R4,Hall 105,64,46,Theory,Thu,3,20,11:00,12:00,1
+S33A-1,ME-A,S33,Thermodynamics,F33,Dev Tanor,R6,Hall 107,64,35,Theory,Thu,3,20,11:00,12:00,1
+S31B-0,ME-B,S31,Materials,F31,Niko Tanor,R5,Hall 106,64,46,Theory,Thu,3,20,11:00,12:00,1
+S15A-1,AI & DS-A,S15,Data Lab,F10,Mira Korin,R12,Lab 3,64,35,Lab,Thu,4,21,13:00,15:00,2
+S01A-1,CSE-A,S01,Databases,F01,Niko Verin,R8,Hall 109,64,35,Theory,Thu,4,21,13:00,14:00,1
+S24A-0,ENTC-A,S24,Sensors,F24,Lina Meru,R2,Hall 103,64,35,Theory,Thu,4,21,13:00,14:00,1
+S33B-0,ME-B,S33,Thermodynamics,F33,Dev Tanor,R6,Hall 107,64,46,Theory,Thu,4,21,13:00,14:00,1
+S05A-0,CSE-A,S05,Programming Lab,F00,Mira Verin,R10,Lab 1,64,35,Lab,Thu,5,22,14:00,16:00,2
+S25A-1,ENTC-A,S25,Electronics Lab,F20,Mira Meru,R11,Lab 2,64,35,Lab,Thu,5,22,14:00,16:00,2
+S34B-0,ME-B,S34,Design,F34,Lina Tanor,R4,Hall 105,64,46,Theory,Thu,5,22,14:00,15:00,1
+S14A-0,AI & DS-A,S14,Data Ethics,F14,Lina Korin,R2,Hall 103,64,35,Theory,Thu,6,23,15:00,16:00,1
+S10A-1,AI & DS-A,S10,Statistics,F10,Mira Korin,R8,Hall 109,64,35,Theory,Fri,1,24,09:00,10:00,1
+S12B-0,AI & DS-B,S12,Learning,F12,Asha Korin,R9,Hall 110,64,46,Theory,Fri,1,24,09:00,10:00,1
+S13A-0,AI & DS-A,S13,Inference,F13,Dev Korin,R1,Hall 102,36,35,Theory,Fri,2,25,10:00,11:00,1
+S10B-0,AI & DS-B,S10,Statistics,F10,Mira Korin,R2,Hall 103,64,46,Theory,Fri,2,25,10:00,11:00,1
+S35A-1,ME-A,S35,Mechanics Lab,F30,Mira Tanor,R11,Lab 2,64,35,Lab,Fri,2,25,10:00,12:00,2
+S12A-1,AI & DS-A,S12,Learning,F12,Asha Korin,R0,Hall 101,36,35,Theory,Fri,3,26,11:00,12:00,1
+S13B-1,AI & DS-B,S13,Inference,F13,Dev Korin,R9,Hall 110,64,46,Theory,Fri,3,26,11:00,12:00,1
+S22B-1,ENTC-B,S22,Antennas,F22,Asha Meru,R4,Hall 105,64,46,Theory,Fri,3,26,11:00,12:00,1
+S33B-1,ME-B,S33,Thermodynamics,F33,Dev Tanor,R6,Hall 107,64,46,Theory,Fri,3,26,11:00,12:00,1
+S01B-1,CSE-B,S01,Databases,F01,Niko Verin,R2,Hall 103,64,46,Theory,Fri,4,27,13:00,14:00,1
+S21A-1,ENTC-A,S21,Circuits,F21,Niko Meru,R4,Hall 105,64,35,Theory,Fri,4,27,13:00,14:00,1
+S23B-1,ENTC-B,S23,Control,F23,Dev Meru,R9,Hall 110,64,46,Theory,Fri,4,27,13:00,14:00,1
+S34B-1,ME-B,S34,Design,F34,Lina Tanor,R3,Hall 104,64,46,Theory,Fri,4,27,13:00,14:00,1
+S03A-1,CSE-A,S03,Systems,F03,Dev Verin,R3,Hall 104,64,35,Theory,Fri,5,28,14:00,15:00,1
+S05B-1,CSE-B,S05,Programming Lab,F00,Mira Verin,R13,Lab 4,64,46,Lab,Fri,5,28,14:00,16:00,2
+S20A-1,ENTC-A,S20,Signals,F20,Mira Meru,R9,Hall 110,64,35,Theory,Fri,5,28,14:00,15:00,1
+S24B-1,ENTC-B,S24,Sensors,F24,Lina Meru,R5,Hall 106,64,46,Theory,Fri,5,28,14:00,15:00,1
+S30B-1,ME-B,S30,Dynamics,F30,Mira Tanor,R4,Hall 105,64,46,Theory,Fri,5,28,14:00,15:00,1
+S02A-1,CSE-A,S02,Networks,F02,Asha Verin,R9,Hall 110,64,35,Theory,Fri,6,29,15:00,16:00,1
+S23A-0,ENTC-A,S23,Control,F23,Dev Meru,R4,Hall 105,64,35,Theory,Fri,6,29,15:00,16:00,1
