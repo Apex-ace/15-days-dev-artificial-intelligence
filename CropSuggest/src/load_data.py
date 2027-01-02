@@ -2,6 +2,7 @@
 from pathlib import Path
 
 import pandas as pd
+import numpy as np
 
 DATA = Path(__file__).resolve().parents[1] / "data" / "raw" / "dataset.csv"
 FEATURES = ['N', 'P', 'K', 'temperature', 'humidity', 'ph', 'rainfall']
@@ -16,6 +17,14 @@ def load_data(path=DATA):
         raise ValueError(f"Missing columns: {sorted(missing)}")
     if frame.empty:
         raise ValueError("The dataset has no rows.")
+    frame[FEATURES] = frame[FEATURES].apply(pd.to_numeric, errors="raise")
+    if not np.isfinite(frame[FEATURES].to_numpy(dtype=float)).all():
+        raise ValueError("Features must be finite numbers.")
+    if frame[TARGET].isna().any():
+        raise ValueError("Missing target values.")
+    frame[TARGET] = frame[TARGET].astype(str).str.strip()
+    if frame[TARGET].eq("").any() or frame[TARGET].nunique() < 2:
+        raise ValueError("At least two nonempty class labels are required.")
     return frame
 
 

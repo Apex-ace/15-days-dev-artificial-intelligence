@@ -6,7 +6,9 @@ from sklearn.metrics import precision_recall_fscore_support, confusion_matrix
 import numpy as np
 
 
-def evaluate(frame, pairs, threshold=0.2, method="TF-IDF"):
+def evaluate(frame, pairs, threshold=0.2, method="TF-IDF", top_k=5):
+    if not -1 <= threshold <= 1 or not isinstance(top_k, int) or top_k < 1:
+        raise ValueError("Invalid evaluation threshold or top_k.")
     query = frame.loc[pairs.issue_a.unique()]
     pool = frame.drop(query.index)
     sim = matrix(pool, texts(query), method)
@@ -23,10 +25,10 @@ def evaluate(frame, pairs, threshold=0.2, method="TF-IDF"):
         relevant = (pool.duplicate_group == group).to_numpy()
         if group and relevant.any():
             hits.append(
-                relevant[np.argsort(-row, kind="stable")[:5]].sum() / relevant.sum()
+                relevant[np.argsort(-row, kind="stable")[:top_k]].sum() / relevant.sum()
             )
     return (
-        {"Precision": p, "Recall": r, "F1": f, "Recall@5": np.mean(hits)},
+        {"Precision": p, "Recall": r, "F1": f, f"Recall@{top_k}": float(np.mean(hits)) if hits else 0.0},
         confusion_matrix(truth, pred, labels=[0, 1]),
         scores,
     )

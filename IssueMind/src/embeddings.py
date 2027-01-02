@@ -17,7 +17,7 @@ def mini():
 @lru_cache(maxsize=4)
 def index(corpus, method):
     if method == "TF-IDF":
-        encoder = TfidfVectorizer(ngram_range=(1, 2))
+        encoder = TfidfVectorizer(ngram_range=(1, 2), sublinear_tf=True)
         return encoder.fit_transform(corpus), encoder.transform
     if method != "MiniLM":
         raise ValueError("Unknown method")

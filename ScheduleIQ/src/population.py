@@ -6,12 +6,13 @@ from .constraints import resources
 def place(c, rng, proposal=None):
     keys = list(c.events)
     rng.shuffle(keys)
+    keys.sort(key=lambda k: (len(c.options[k]), -c.events[k].duration))
     used = set()
     result = {}
     for k in keys:
         e = c.events[k]
         options = c.options[k]
-        g = proposal[k] if proposal else rng.choice(options)
+        g = proposal[k] if proposal and proposal.get(k) in options else rng.choice(options)
         if not used.isdisjoint(resources(e, g)):
             for candidate in rng.sample(options, len(options)):
                 if used.isdisjoint(resources(e, candidate)):
