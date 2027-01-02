@@ -10,8 +10,8 @@ The file has no age, exact location or property ID. Each row describes a residen
 |---|---|
 | Records | 545 |
 | Columns | 13 including target |
-| Baseline inputs | 5 source fields |
-| Predictors | `area`, `bedrooms`, `bathrooms`, `stories`, `parking` |
+| Model inputs | 12 source fields |
+| Predictors | All 12 non-price fields in the table below |
 | Target | `price` |
 | Labels | Continuous price. No discrete target categories. |
 
@@ -34,7 +34,7 @@ The file has no age, exact location or property ID. Each row describes a residen
 
 ## Coverage and quality
 
-No blank cells. Several amenities are categorical and do not enter the baseline. A high price may reflect location or amenities omitted from the five inputs. The model can extrapolate to implausible values and cannot establish the market price of a particular home.
+No blank cells. The redesigned model includes categorical amenities and furnishing status. A high price may reflect location or factors not captured by the twelve inputs. The model can extrapolate to implausible values and cannot establish the market price of a particular home.
 
 ## Exploration
 

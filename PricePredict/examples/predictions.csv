@@ -1,0 +1,4 @@
+area,bedrooms,bathrooms,stories,parking,mainroad,guestroom,basement,hotwaterheating,airconditioning,prefarea,furnishingstatus,area_per_bedroom,bathrooms_per_bedroom,amenity_count,estimated_price,price_band,band_low_cutoff,band_middle_cutoff,interval_lower,interval_upper,nominal_interval_coverage,outside_training_range,out_of_range_features
+7420.0,4.0,2.0,3.0,2.0,yes,no,no,no,yes,yes,furnished,1855.0,0.5,3.0,8558554.443529224,high,3710000.0,5320000.0,7150970.920582326,9966137.966476122,0.9,False,
+8960.0,4.0,4.0,4.0,3.0,yes,no,no,no,yes,no,furnished,2240.0,1.0,2.0,12967768.72179734,high,3710000.0,5320000.0,11560185.198850442,14375352.244744238,0.9,False,
+9960.0,3.0,2.0,2.0,2.0,yes,no,yes,no,no,yes,semi-furnished,3320.0,0.6666666666666666,3.0,7922882.455072908,high,3710000.0,5320000.0,6515298.93212601,9330465.978019806,0.9,False,
