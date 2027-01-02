@@ -18,7 +18,7 @@ def validate_dataset(movies):
     if movies.empty:
         raise ValueError("The catalogue contains no movies.")
     for column in ("movie_id", "title", "genres", "description"):
-        if movies[column].str.strip().eq("").any():
+        if movies[column].isna().any() or movies[column].astype(str).str.strip().eq("").any():
             raise ValueError(f"Empty value in {column}.")
     if not movies["movie_id"].is_unique:
         raise ValueError("Each movie needs a unique ID.")

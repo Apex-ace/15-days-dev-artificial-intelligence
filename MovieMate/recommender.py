@@ -45,9 +45,13 @@ def calculate_similarity(matrix, position):
 def recommend_movies(movies, movie_id, matrix=None):
     """Return up to five distinct titles with a positive similarity."""
     ids = movies["movie_id"].tolist()
+    if str(movie_id) not in ids:
+        raise ValueError("Unknown movie ID.")
     position = ids.index(str(movie_id))
     if matrix is None:
         matrix = create_feature_matrix(movies)
+    if matrix.shape[0] != len(movies):
+        raise ValueError("Feature matrix does not match catalogue.")
     scores = calculate_similarity(matrix, position)
     ranked = sorted(range(len(scores)), key=lambda i: scores[i], reverse=True)
 

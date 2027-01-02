@@ -12,6 +12,7 @@ def validate_knowledge_base(data):
         raise ValueError("Expected a non-empty knowledge_base list.")
 
     ids = set()
+    questions = set()
     for number, entry in enumerate(entries, 1):
         if not isinstance(entry, dict):
             raise ValueError(f"Entry {number} must be an object.")
@@ -23,6 +24,10 @@ def validate_knowledge_base(data):
             value = entry.get(field)
             if not isinstance(value, str) or not value.strip():
                 raise ValueError(f"Entry {number} needs a valid {field}.")
+        question = " ".join(entry["question"].casefold().split())
+        if question in questions:
+            raise ValueError(f"Entry {number} duplicates an existing question.")
+        questions.add(question)
         words = entry.get("keywords")
         if not isinstance(words, list) or not all(
             isinstance(word, str) and word.isalpha() for word in words

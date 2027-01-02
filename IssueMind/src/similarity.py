@@ -11,8 +11,12 @@ def matrix(frame, queries, method="TF-IDF"):
 
 
 def search(frame, query, threshold=0.2, method="TF-IDF", exclude=None):
+    if not -1 <= threshold <= 1:
+        raise ValueError("Cosine threshold must be between -1 and 1.")
     if not clean(query):
         raise ValueError("Enter a title or description with words.")
-    pool = frame.drop(index=exclude) if exclude is not None else frame
+    pool = frame.drop(index=exclude, errors="ignore") if exclude is not None else frame
+    if pool.empty:
+        return pool.assign(score=[])
     scores = matrix(pool, [clean(query)], method)[0]
     return pool.assign(score=scores)[scores >= threshold].nlargest(5, "score")

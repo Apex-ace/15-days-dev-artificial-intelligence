@@ -8,6 +8,7 @@ from .chromosome import Session, Gene
 
 class College:
     def __init__(self, folder=Path(__file__).resolve().parents[1] / "data"):
+        folder = Path(folder)
         self.tables = {}
         for name, fields in SCHEMA.items():
             df = pd.read_csv(folder / (name + ".csv"))
@@ -20,7 +21,7 @@ class College:
                 ).any()
             ):
                 raise ValueError(f"Check columns, IDs and blanks in {name}")
-            self.tables[name] = df
+            self.tables[name] = df[fields.split()]
 
         def lookup(name):
             df = self.tables[name]
@@ -35,6 +36,8 @@ class College:
         if (
             set(self.slots) != set(range(30))
             or not availability.available.isin([0, 1]).all()
+            or set(zip(availability.faculty_id, availability.slot_id))
+            != {(f, t) for f in self.faculty for t in self.slots}
         ):
             raise ValueError("Check slot IDs and availability")
         self.free = {
@@ -43,6 +46,8 @@ class College:
         self.events = {}
         self.options = {}
         for a in self.tables["teaching_assignments"].itertuples():
+            if a.subject_id not in self.subjects or a.division_id not in self.divisions or a.faculty_id not in self.faculty:
+                raise ValueError(f"Invalid reference in {a.assignment_id}")
             s = self.subjects[a.subject_id]
             d = self.divisions[a.division_id]
             if (
@@ -76,6 +81,8 @@ class College:
 
     def errors(self, e, g):
         errors = []
+        if g.room not in self.rooms:
+            return ["Unknown room"]
         room = self.rooms[g.room]
         if room.capacity < e.size:
             errors.append("Capacity")
