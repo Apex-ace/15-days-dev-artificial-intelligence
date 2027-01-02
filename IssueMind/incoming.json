@@ -1,0 +1,17 @@
+[
+  {
+    "id": "NEW-1",
+    "title": "Login fails after password reset",
+    "description": "User receives an error when signing in."
+  },
+  {
+    "id": "NEW-2",
+    "title": "Login fails after password reset",
+    "description": "User receives an error when signing in."
+  },
+  {
+    "id": "NEW-3",
+    "title": "Unrelated export issue",
+    "description": "CSV download is empty."
+  }
+]
