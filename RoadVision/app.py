@@ -1,127 +1,60 @@
-"""Launch the RoadVision Streamlit interface from the project directory."""
-
+"""Minimal Streamlit client sharing the exact persisted model."""
 import streamlit as st
 import pandas as pd
-import plotly.express as px
-from src.visualization import start, metrics, art
-from src.data_loader import load, MODEL, FILE, NAMES, LABELS
-from src.prediction import restore, scores
-from src.preprocessing import read, resize
-from src.evaluation import evaluate
-from train import train
-import json
+from src.config import FILE,MODEL,NAMES
+from src.artifacts import restore
+from src.preprocessing import read,resize
+from src.prediction import predict_batch
+from src.data_loader import load
 
+st.set_page_config(page_title="RoadVision",layout="wide")
+st.title("RoadVision — Traffic sign classification")
+st.caption("Educational use only. Cropped signs only; never use for driving decisions.")
 
 @st.cache_resource
-def model(version):
+def get_model(stamp):
     return restore()
 
-
 @st.cache_data
-def dataset(version):
+def get_data(stamp):
     return load()
 
-
-def curves():
-    path = MODEL.with_suffix(".json")
-    if path.exists():
-        history = pd.DataFrame(json.loads(path.read_text()))
-        history.index += 1
-        for key in ["accuracy", "loss"]:
-            st.line_chart(history[[key, "val_" + key]], x_label="Epoch")
-
-
-page = start()
-state = st.session_state
 try:
-    st.caption("Educational classification only • Never use for driving decisions.")
-    if FILE.exists():
-        x, y, s = dataset(FILE.stat().st_mtime_ns)
-    elif page in (2, 3, 4):
-        art(True)
-        st.info("Run python prepare_data.py in RoadVision, then refresh.")
-        st.stop()
-    if page == 0:
-        art()
-        metrics(
-            {
-                "Classes": len(NAMES),
-                "Input": "32 × 32 RGB",
-                "Frames": len(y) if FILE.exists() else "Run setup",
-                "CNN": "Saved" if MODEL.exists() else "Train first",
-            }
-        )
-        st.write(
-            "Explore cropped German traffic signs and compare a compact CNN’s strongest predictions."
-        )
-    elif page == 1:
-        upload = st.file_uploader(
-            "Drop one tightly cropped sign here", type=["png", "jpg", "jpeg", "ppm"]
-        )
-        if not upload:
-            art(True)
-        else:
-            image = read(upload)
-            small = resize(image)
-            a, b = st.columns(2)
-            a.image(image, caption=f"Original • {image.width} × {image.height}")
-            b.image(
-                small, width=160, caption="32 × 32 RGB • scaled to [0, 1] at inference"
-            )
-            if not MODEL.exists():
-                st.warning("Run python train.py after dataset setup.")
-            elif st.button("Predict", type="primary"):
-                with st.spinner("Reading image…"):
-                    prob = scores(model(MODEL.stat().st_mtime_ns), small)
-                best = prob.argsort()[::-1][:3]
-                st.subheader(NAMES[best[0]])
-                for i in best:
-                    st.progress(
-                        float(prob[i]),
-                        text=f"{NAMES[i]} · GTSRB {list(LABELS)[i]} · {prob[i]:.2%} softmax",
-                    )
-                st.caption("A closed set forces a choice even for unfamiliar signs.")
-    elif page == 2:
-        counts = pd.crosstab(pd.Series(y).map(dict(enumerate(NAMES))), s)
-        counts.columns = ["Train", "Validation", "Test"]
-        st.bar_chart(counts)
-        name = st.selectbox("Training class", NAMES)
-        ids = ((y == NAMES.index(name)) & (s == 0)).nonzero()[0]
-        index = st.slider("Example", 1, len(ids))
-        st.image(
-            x[ids[index - 1]],
-            width=224,
-            caption=f"{name} · cache row {ids[index-1]} · RGB bytes",
-        )
-    elif page == 3:
-        st.info(
-            "Adam · seed 42 · A new run replaces the current local model and history."
-        )
-        epochs = st.slider("Epochs", 1, 20, 6)
-        batch = st.selectbox("Batch size", [64, 32, 128])
-        if st.button("Train from scratch", type="primary"):
-            bar = st.progress(0.0)
-            with st.spinner("Training…"):
-                train(epochs, batch, bar.progress)
-            st.success("Saved models/sign.keras")
-        curves()
-    elif MODEL.exists():
-        with st.spinner("Evaluating official test frames…"):
-            report, cm = evaluate(model(MODEL.stat().st_mtime_ns), x, y, s)
-        metrics(report)
-        st.caption(f"{sum(s==2)} test frames · class metrics use macro averaging")
-        st.plotly_chart(
-            px.imshow(
-                cm,
-                x=NAMES,
-                y=NAMES,
-                text_auto=True,
-                labels=dict(x="Predicted", y="Actual"),
-                height=650,
-            )
-        )
-        curves()
+    model,meta=get_model(MODEL.stat().st_mtime_ns)
+except (ValueError,OSError) as exc:
+    st.error(f"Model unavailable: {exc}. Run python train.py.")
+    st.stop()
+
+page=st.sidebar.radio("Page",["Recognize sign","Dataset","Evaluation"])
+st.sidebar.caption(model.name)
+if page=="Recognize sign":
+    upload=st.file_uploader("Upload one tightly cropped sign",type=["png","jpg","jpeg","ppm","bmp"])
+    if upload:
+        try:
+            image=read(upload)
+            st.image(image,width=240)
+            result=predict_batch(model,resize(image))[0]
+            st.subheader(result["predicted_label"])
+            st.dataframe(pd.DataFrame(result["top_predictions"]),use_container_width=True)
+            if result["review_required"]:
+                st.warning("Low score, small margin, or low image contrast. Review required.")
+            st.caption("Scores are not calibrated confidence; unfamiliar signs may still receive high scores.")
+        except (ValueError,OSError) as exc:
+            st.error(str(exc))
+elif page=="Dataset":
+    if not FILE.exists():
+        st.info("Run python prepare_data.py to obtain official benchmark images.")
     else:
-        st.warning("Run python train.py to create the classifier.")
-except Exception as exc:
-    st.error(f"Check the local data, dependencies and model setup in README.md. {exc}")
+        x,y,s,*_=get_data(FILE.stat().st_mtime_ns)
+        counts=pd.crosstab(pd.Series(y).map(dict(enumerate(NAMES))),s)
+        st.dataframe(counts.rename(columns={0:"Train",1:"Validation",2:"Test"}))
+        label=st.selectbox("Class",NAMES)
+        ids=((y==NAMES.index(label))&(s==0)).nonzero()[0]
+        i=st.slider("Training example",0,len(ids)-1,0)
+        st.image(x[ids[i]],width=180)
+else:
+    st.subheader("Validation model comparison")
+    st.dataframe(pd.DataFrame(meta["comparison"]))
+    st.subheader("Test performance")
+    st.dataframe(pd.DataFrame({k:{a:b for a,b in meta[k].items() if isinstance(b,(int,float))} for k in ["test","original_cnn_test"]}).T)
+    st.dataframe(pd.DataFrame(meta["test"]["confusion_matrix"],index=NAMES,columns=NAMES))

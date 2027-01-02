@@ -19,5 +19,5 @@ Run `python prepare_data.py` once with internet access. About 349 MiB of ZIPs re
 |27|Pedestrians|180|60|60|
 |38|Keep right|1650|420|690|
 
-The resulting frames.npz contains 22,740 records in three arrays. x holds unsigned 32 × 32 × 3 RGB bytes resized by area interpolation. y holds the integer target index in class_names.json order. split uses 0 for training (13,740), 1 for validation (3,390) and 2 for official testing (5,610). For example, original ID 14 maps to y = 6. Training and inference divide bytes by 255. Rare signs have fewer independent tracks. Decorative artwork never enters these arrays.
+The resulting frames.npz contains 22,740 records and five arrays (x, y, split, group, image_id). Physical track IDs and unique image IDs are checked; cache is not distributed. x holds unsigned 32 × 32 × 3 RGB bytes resized by area interpolation. y holds the integer target index in class_names.json order. split uses 0 for training (13,740), 1 for validation (3,390) and 2 for official testing (5,610). For example, original ID 14 maps to y = 6. Training and inference divide bytes by 255 and share the original CNN learned embeddings and HOG/RGB descriptors. Install OpenCV for exact original area interpolation; the NumPy fallback may differ slightly in rounding. Rare signs have fewer independent tracks. Decorative artwork never enters these arrays.
 

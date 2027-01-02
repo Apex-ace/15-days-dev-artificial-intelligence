@@ -1,31 +1,23 @@
-"""Compute macro scores on the official test portion."""
-
-from sklearn.metrics import (
-    accuracy_score,
-    precision_recall_fscore_support,
-    confusion_matrix,
-)
-from .preprocessing import normalize
+"""Closed-set metrics; review flags evaluated separately from classification."""
 import numpy as np
+from sklearn.metrics import accuracy_score,balanced_accuracy_score,f1_score,precision_score,log_loss,confusion_matrix,classification_report
+from .config import NAMES
 
+def review_flags(prob,images,config):
+    order=np.sort(prob,axis=1)
+    contrast=images.astype(np.float32).std(axis=(1,2)).mean(axis=1)/255
+    return (order[:,-1]<config.review_score)|((order[:,-1]-order[:,-2])<config.review_margin)|(contrast<config.min_contrast)
 
-def evaluate(model, x, y, s):
-    test = normalize(x[s == 2])
-    truth = y[s == 2]
-    pred = np.concatenate(
-        [
-            model(test[i : i + 128], training=False).numpy()
-            for i in range(0, len(test), 128)
-        ]
-    ).argmax(1)
-    return dict(
-        zip(
-            ["Accuracy", "Precision", "Recall", "Macro F1"],
-            [
-                accuracy_score(truth, pred),
-                *precision_recall_fscore_support(
-                    truth, pred, average="macro", zero_division=0
-                )[:3],
-            ],
-        )
-    ), confusion_matrix(truth, pred)
+def evaluate(y,p,images,config):
+    pred=p.argmax(axis=1)
+    review=review_flags(p,images,config)
+    return {"rows":len(y),"accuracy":float(accuracy_score(y,pred)),
+            "balanced_accuracy":float(balanced_accuracy_score(y,pred)),
+            "macro_f1":float(f1_score(y,pred,average="macro",zero_division=0)),
+            "macro_precision":float(precision_score(y,pred,average="macro",zero_division=0)),
+            "log_loss":float(log_loss(y,p,labels=np.arange(len(NAMES)))),
+            "top_3_accuracy":float(np.any(np.argsort(-p,axis=1,kind="stable")[:,:3]==y[:,None],axis=1).mean()),
+            "review_rate":float(review.mean()),
+            "accepted_accuracy":float((pred[~review]==y[~review]).mean()) if (~review).any() else None,
+            "confusion_matrix":confusion_matrix(y,pred,labels=np.arange(len(NAMES))).tolist(),
+            "per_class":classification_report(y,pred,labels=np.arange(len(NAMES)),target_names=NAMES,output_dict=True,zero_division=0)}
