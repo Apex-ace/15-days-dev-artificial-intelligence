@@ -1,106 +1,59 @@
-"""Launch the IssueMind Streamlit interface from the project directory."""
-
-import streamlit as st
+"""Minimal Streamlit interface using the exact saved model and thresholds."""
 import pandas as pd
-import plotly.express as px
-from src.visualization import start, metrics, art
+import streamlit as st
+from src.config import DATA,MODEL,DISPLAY_COLUMNS
+from src.artifacts import load_model,fingerprints
 from src.data_loader import load
 from src.similarity import search
-from src.evaluation import evaluate
-from src.preprocessing import clean
 
-page = start()
-state = st.session_state
+st.set_page_config(page_title="IssueMind",layout="wide")
+st.title("IssueMind — Duplicate issue search")
+
+@st.cache_resource
+def get_model(stamp,source_hashes):
+    return load_model()
+
+@st.cache_data
+def get_issues(source_hashes):
+    return load()
+
 try:
-    df, pairs = st.cache_data(load)()
-    method = st.sidebar.selectbox("Similarity engine", ["TF-IDF", "MiniLM"])
-    state.setdefault("cut", 0.2)
-    if page in (1, 3):
-        state.cut = st.slider("Minimum cosine similarity", 0.0, 1.0, state.cut, 0.01)
-        st.caption(
-            f"{method} • Cosine similarity measures alignment, not probability. MiniLM downloads on first use."
-        )
-    if page == 0:
-        left, right = st.columns([5, 4])
-        with left:
-            metrics(
-                {
-                    "Reports": len(df),
-                    "Groups": df.duplicate_group.replace("", pd.NA).nunique(),
-                }
-            )
-            st.write(
-                "Search existing reports before opening a ticket. Review wording and context before marking a duplicate."
-            )
-            st.info("Active engine · " + method)
-        with right:
-            art()
-        st.plotly_chart(
-            px.bar(
-                df.category.value_counts(),
-                orientation="h",
-                title="Reports by category",
-                color_discrete_sequence=["#6366F1"],
-            ).update_layout(showlegend=False)
-        )
-    elif page == 1:
+    hashes=tuple(sorted(fingerprints(DATA).items()))
+    model,metadata=get_model(MODEL.stat().st_mtime_ns,hashes)
+    issues,_=get_issues(hashes)
+except (ValueError,OSError) as exc:
+    st.error(f"Model/data unavailable. Run python main.py train. {exc}")
+    st.stop()
 
-        def clear():
-            state.subject = state.body = ""
-            state.pop("result", None)
-
-        st.text_input("Issue title", key="subject")
-        st.text_area("Detailed description", key="body")
-        a, b = st.columns(2)
-        b.button("Clear", on_click=clear)
-        key = (clean(state.subject, state.body), state.cut, method)
-        if a.button("Analyze", type="primary"):
-            with st.spinner("Comparing reports…"):
-                state.result = (key, search(df, *key))
-        if "result" not in state or state.result[0] != key:
-            art(True)
-        else:
-            result = state.result[1]
-            if result.empty:
-                st.info("No match at this threshold.")
-            for idx, row in result.iterrows():
-                with st.container(border=True):
-                    st.subheader(f"#{idx} · {row.title}")
-                    st.progress(
-                        max(0.0, row.score),
-                        text=f"{row.score:.3f} cosine · {row.repository}",
-                    )
-                    with st.expander("Description"):
-                        st.write(row.description)
-    elif page == 2:
-        category = st.selectbox("Category", ["All", *df.category.unique()])
-        q = st.text_input("Find text")
-        subset = df[
-            (df.title + " " + df.description).str.contains(q, case=False, regex=False)
-        ]
-        if category != "All":
-            subset = subset[subset.category == category]
-        st.dataframe(subset, width="stretch")
-        if len(subset):
-            st.write(subset.loc[st.selectbox("Issue number", subset.index)].description)
-        else:
-            st.info("No reports match this filter.")
-    else:
-        with st.spinner("Evaluating held-out queries…"):
-            report, cm, scores = evaluate(df, pairs, state.cut, method)
-        metrics(report)
-        st.caption(
-            f"{len(pairs)} labeled pairs · {pairs.issue_a.nunique()} queries · Recall@5 uses unfiltered rankings"
-        )
-        st.plotly_chart(
-            px.imshow(
-                cm,
-                text_auto=True,
-                labels=dict(x="Predicted", y="Actual"),
-                x=["Distinct", "Duplicate"],
-                y=["Distinct", "Duplicate"],
-            )
-        )
-        st.plotly_chart(px.histogram(x=scores, labels={"x": "Pair similarity"}))
-except Exception as exc:
-    st.error(f"Check the local data, dependencies and model setup in README.md. {exc}")
+page=st.sidebar.radio("Page",["Search","Issue explorer","Evaluation"])
+st.sidebar.caption(f"{model.name} | cutoff {model.threshold:.4f}")
+if page=="Search":
+    with st.form("query"):
+        repo=st.selectbox("Repository",sorted(issues.repository.unique()))
+        title=st.text_input("Issue title")
+        body=st.text_area("Description")
+        top=st.number_input("Maximum results",min_value=1,max_value=100,value=model.config.top_k)
+        show=st.checkbox("Include results below cutoff")
+        submitted=st.form_submit_button("Find duplicates")
+    if submitted:
+        try:
+            out=search(model,issues,title,body,repo,top_k=int(top),include_below=show)
+            if out.empty:
+                st.info("No candidates crossed the model cutoff.")
+            else:
+                st.dataframe(out[["title","description","score","duplicate_flag","status"]],use_container_width=True)
+                st.caption("Scores are uncalibrated. Review each candidate before merging tickets.")
+        except ValueError as exc:
+            st.error(str(exc))
+elif page=="Issue explorer":
+    repo=st.selectbox("Repository",sorted(issues.repository.unique()))
+    text=st.text_input("Find title or description")
+    out=issues[issues.repository==repo]
+    out=out[(out.title+" "+out.description).str.contains(text,case=False,regex=False)]
+    st.dataframe(out[DISPLAY_COLUMNS],use_container_width=True)
+else:
+    st.subheader("Validation model comparison")
+    st.dataframe(pd.DataFrame(metadata["comparison"]),use_container_width=True)
+    st.subheader("Held-out repositories")
+    st.dataframe(pd.DataFrame(metadata["test"]).T,use_container_width=True)
+    st.caption("Synthetic repositories share symptom/report templates. Results do not establish performance on independent real repositories.")
