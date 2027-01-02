@@ -1,19 +1,17 @@
 """Reproducible decision tree baseline."""
 from sklearn.tree import DecisionTreeClassifier
 from sklearn.metrics import accuracy_score
-from sklearn.model_selection import train_test_split
+from .splitting import holdout
 
 
-def split_data(features, target):
+def split_data(features, target, test_size=0.2, random_state=42):
     """Reserve one fifth of the rows before fitting anything."""
-    return train_test_split(
-        features, target, test_size=0.2, random_state=42, stratify=target
-    )
+    return holdout(features, target, test_size, random_state, classification=True)
 
 
-def make_model():
+def make_model(max_depth=None, min_samples_leaf=2, random_state=42):
     """Return an unfitted estimator."""
-    return DecisionTreeClassifier(random_state=42)
+    return DecisionTreeClassifier(max_depth=max_depth, min_samples_leaf=min_samples_leaf, random_state=random_state)
 
 
 def evaluate(model, features, target):
