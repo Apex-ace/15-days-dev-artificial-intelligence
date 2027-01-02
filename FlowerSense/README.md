@@ -268,3 +268,25 @@ The [contribution guide](CONTRIBUTING.md) lists 25 proposals and review criteria
 ## Acknowledgements
 
 [Iris](https://archive.ics.uci.edu/dataset/53/iris) · R. A. Fisher, UCI Machine Learning Repository, via scikit-learn · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Thanks to the maintainers of Python, pandas, scikit-learn, Matplotlib and Jupyter, and to the JIT ACM Student Chapter for hosting the 15 Days Dev Challenge 2026.
+
+
+## Senior engineering workflow
+
+Run from the project directory after installing the original requirements.
+
+```sh
+python -m src.experiment --output models/selected
+python -m src.infer --model models/selected --input sample.json
+```
+
+For inference, create sample.json containing exactly the feature names from the saved metadata.json. Artifacts are only for trusted local training and must use the recorded scikit-learn version.
+
+
+## Major release: Uncertainty-aware flower batch prediction
+
+```sh
+python -m src.conformal train
+python -m src.conformal predict --input scenarios.json
+```
+
+Prediction sets may include multiple species; coverage is marginal and relies on exchangeability. Out-of-training-range inputs are flagged.

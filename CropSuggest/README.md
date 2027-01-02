@@ -275,3 +275,25 @@ The [contribution guide](CONTRIBUTING.md) lists 30 proposals and review criteria
 ## Acknowledgements
 
 [Crop Recommendation Dataset](https://www.kaggle.com/datasets/atharvaingle/crop-recommendation-dataset) · Atharva Ingle, Kaggle · [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0) with a copy in `data/Apache-2.0.txt`. Thanks to the maintainers of Python, pandas, scikit-learn, Matplotlib and Jupyter, and to the JIT ACM Student Chapter for hosting the 15 Days Dev Challenge 2026.
+
+
+## Senior engineering workflow
+
+Run from the project directory after installing the original requirements.
+
+```sh
+python -m src.experiment --output models/selected
+python -m src.infer --model models/selected --input sample.json
+```
+
+For inference, create sample.json containing exactly the feature names from the saved metadata.json. Artifacts are only for trusted local training and must use the recorded scikit-learn version.
+
+
+## Major release: Crop scenario comparison and uncertainty sets
+
+```sh
+python -m src.conformal train
+python -m src.conformal predict --input scenarios.json
+```
+
+Compare measured scenarios, not causal agricultural prescriptions. Review multi-label or out-of-range results.
