@@ -1,11 +1,14 @@
 """Build a compact classifier from scratch."""
 
 
-def build():
+from .data_loader import NAMES
+
+
+def build(seed=42, dropout=0.3, learning_rate=0.001):
     import tensorflow as tf
     from tensorflow.keras import layers as L
 
-    tf.keras.utils.set_random_seed(42)
+    tf.keras.utils.set_random_seed(seed)
     model = tf.keras.Sequential(
         [
             L.Input((32, 32, 3)),
@@ -15,11 +18,11 @@ def build():
             L.MaxPooling2D(),
             L.Flatten(),
             L.Dense(64, activation="relu"),
-            L.Dropout(0.3),
-            L.Dense(12, activation="softmax"),
+            L.Dropout(dropout),
+            L.Dense(len(NAMES), activation="softmax"),
         ]
     )
     model.compile(
-        optimizer="adam", loss="sparse_categorical_crossentropy", metrics=["accuracy"]
+        optimizer=tf.keras.optimizers.Adam(learning_rate=learning_rate), loss="sparse_categorical_crossentropy", metrics=["accuracy"]
     )
     return model

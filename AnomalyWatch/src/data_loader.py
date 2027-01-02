@@ -21,7 +21,8 @@ def load(path=FILE):
         raise ValueError("Expected all 14 AI4I fields.")
     df[FEATURES] = df[FEATURES].apply(pd.to_numeric, errors="raise")
     if (
-        not df.UDI.is_unique
+        df.UDI.isna().any()
+        or not df.UDI.is_unique
         or not df[FLAGS].isin([0, 1]).all().all()
         or np.isinf(df[FEATURES]).any().any()
         or df[FEATURES].isna().all().any()

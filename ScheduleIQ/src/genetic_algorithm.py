@@ -10,7 +10,7 @@ from .constraints import assess
 from .fitness import fitness
 
 
-def evolve(c, size=24, generations=30, rate=0.04, seed=42, progress=None):
+def evolve(c, size=24, generations=30, rate=0.04, seed=42, progress=None, repeat_weight=4):
     if size < 3 or generations < 1 or not 0 <= rate <= 1:
         raise ValueError("Check population, generations and mutation rate.")
     start = time.perf_counter()
@@ -20,7 +20,7 @@ def evolve(c, size=24, generations=30, rate=0.04, seed=42, progress=None):
     for n in range(generations):
         ranked = []
         for plan in pop:
-            errors, cost = assess(c, plan)
+            errors, cost = assess(c, plan, repeat_weight=repeat_weight)
             ranked.append((fitness(errors, cost), plan, errors, cost))
         best, elite, issues, soft = max(ranked, key=lambda x: x[0])
         history.append(

@@ -29,11 +29,13 @@ def preprocess_text(text):
     return re.sub(r"[^\w]+", " ", text.lower()).strip()
 
 
-def create_feature_matrix(movies):
+def create_feature_matrix(movies, genre_weight=2, ngram_range=(1, 2)):
     """Build one row of word weights per movie."""
-    content = movies["genres"] + " " + movies["description"]
+    if not isinstance(genre_weight, int) or genre_weight < 0:
+        raise ValueError("Genre weight must be a nonnegative integer.")
+    content = (movies["genres"] + " ") * genre_weight + movies["description"]
     # TF-IDF gives less weight to words found in many different films.
-    vectorizer = TfidfVectorizer(stop_words="english")
+    vectorizer = TfidfVectorizer(stop_words="english", ngram_range=ngram_range, sublinear_tf=True)
     return vectorizer.fit_transform(content.map(preprocess_text))
 
 
@@ -45,9 +47,13 @@ def calculate_similarity(matrix, position):
 def recommend_movies(movies, movie_id, matrix=None):
     """Return up to five distinct titles with a positive similarity."""
     ids = movies["movie_id"].tolist()
+    if str(movie_id) not in ids:
+        raise ValueError("Unknown movie ID.")
     position = ids.index(str(movie_id))
     if matrix is None:
         matrix = create_feature_matrix(movies)
+    if matrix.shape[0] != len(movies):
+        raise ValueError("Feature matrix does not match catalogue.")
     scores = calculate_similarity(matrix, position)
     ranked = sorted(range(len(scores)), key=lambda i: scores[i], reverse=True)
 
